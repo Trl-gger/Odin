@@ -3335,6 +3335,8 @@
         sessRecord.skillA = sessRecord.detail;
       } else if (SS.sessionType === 'skill_b') {
         sessRecord.detail = {
+
+
           pullups: { weightUsed: puWeightUsed, sets: puSets.map(s => s.reps) },
           dips: { weightUsed: dipWeightUsed, sets: dipSets.map(s => s.reps) }
         };
