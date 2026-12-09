@@ -2485,8 +2485,8 @@
     // ODIN ENGINE IMPLEMENTATION
     // ═══════════════════════════════════════════════════════════════
 
-    const APP_VERSION = '1.3.3';
-    const BUILD_TIMESTAMP = '2026-12-09 16:07';
+    const APP_VERSION = '1.3.4';
+    const BUILD_TIMESTAMP = '2026-12-09 16:15';
 
     function escapeHtml(str) {
       return (str || '')
@@ -3798,7 +3798,7 @@
         document.getElementById('btn-log-ab-set')?.addEventListener('click', () => {
           const reps = parseInt(document.getElementById('input-set-reps')?.value) || targetReps;
           if (!SS.loggedSets['cable_crunch']) SS.loggedSets['cable_crunch'] = [];
-          SS.loggedSets['cable_crunch'].push({ reps, weight: abW, variation: abVar, variationName: abVariationName });
+          SS.loggedSets['cable_crunch'].push({ reps, weight: abW, variation: abVar, variationName: abEntry.short });
           if (SS.currentSetNum >= mov.totalSets) {
             nextMovement();
           } else {
