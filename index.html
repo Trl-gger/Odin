@@ -755,6 +755,7 @@
     }
 
     .stepper-btn {
+      position: relative;
       flex-shrink: 0;
       width: 36px;
       height: 36px;
@@ -769,13 +770,39 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.15s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
-    .stepper-btn:active {
+    .stepper-btn::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+
+    .stepper-btn.sm {
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+    }
+
+    .stepper-btn.sm::after {
+      inset: -6px;
+    }
+
+    .stepper-btn:active:not(:disabled):not([aria-disabled="true"]) {
       background: var(--accent);
-      color: #fff;
+      color: #000000;
       border-color: var(--accent);
+      transform: scale(0.97);
+    }
+
+    .stepper-btn:disabled,
+    .stepper-btn[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
     }
 
     /* ── Previous Sets ── */
@@ -1117,9 +1144,12 @@
     /* Extra bottom padding on tab screens so content clears the nav */
     #s-today .scroll-pad,
     #s-history .scroll-pad,
-    #s-progress .scroll-pad,
-    #s-settings .scroll-pad {
+    #s-progress .scroll-pad {
       height: 80px;
+    }
+
+    #s-settings .scroll-pad {
+      height: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 
     /* ════════════════════════════════════════════════════
@@ -1660,24 +1690,247 @@
     /* Toast */
     #settings-toast {
       position: fixed;
-      bottom: 80px;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      background: var(--success);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 20px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface-high);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
       font-size: 13px;
       font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: opacity 0.2s ease;
       pointer-events: none;
       z-index: 500;
-      white-space: nowrap;
     }
 
     #settings-toast.show {
       opacity: 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ── Focus Visibility & Settings Polish ── */
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .settings-card-wrap {
+      padding: 0;
+    }
+
+    .settings-card-hdr {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .settings-card-hdr:active {
+      transform: scale(0.99);
+      opacity: 0.85;
+    }
+
+    .settings-card-hdr-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .settings-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.4;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .settings-card-summary {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+      overflow-wrap: break-word;
+    }
+
+    .settings-card-wrap.open .settings-card-summary {
+      display: none;
+    }
+
+    .settings-card-chev {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--muted);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .settings-card-wrap.open .settings-card-chev {
+      transform: rotate(90deg);
+    }
+
+    .settings-card-body {
+      padding: 0 16px 16px;
+      transition: opacity 180ms ease;
+    }
+
+    .settings-card-body[hidden] {
+      display: none;
+    }
+
+    .settings-adv-toggle {
+      width: 100%;
+      min-height: 44px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .settings-adv-toggle:active {
+      transform: scale(0.99);
+      opacity: 0.85;
+    }
+
+    .settings-sr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .settings-sr-col {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ab-day-btn {
+      flex: 0 0 auto;
+      min-width: 44px;
+      min-height: 44px;
+      height: auto;
+      width: auto;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: var(--radius-btn);
+      background: var(--surface-high);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .ab-day-btn.selected {
+      background: var(--accent);
+      color: #000000;
+      border: 2px solid var(--accent);
+      font-weight: 800;
+    }
+
+    .ab-day-btn:active {
+      transform: scale(0.97);
+    }
+
+    .seg-ctrl {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--surface-high);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      padding: 4px;
+      gap: 8px;
+    }
+
+    .seg-ctrl.grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      text-align: center;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #000000;
+      font-weight: 800;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .settings-card-body,
+      #settings-toast {
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -1950,6 +2203,10 @@
     </div>
   </nav>
 
+  <!-- Toast & Screen Reader Live Region -->
+  <div id="settings-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="settings-sr-announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
   <!-- Modal: Abandon Session -->
   <div class="modal-overlay" id="modal-abandon">
     <div class="modal-card">
@@ -2016,6 +2273,20 @@
     </div>
   </div>
 
+  <!-- Modal: First-time Skill B Chin-up Weight Prompt -->
+  <div class="modal-overlay" id="modal-chinup-weight-prompt" role="dialog" aria-modal="true" aria-labelledby="mcu-title" aria-describedby="mcu-body">
+    <div class="modal-card">
+      <div class="modal-title" id="mcu-title">Starting Chin-up Weight</div>
+      <div class="modal-body" id="mcu-body" style="margin-bottom:12px;font-size:13px;">Enter your starting added weight for Skill B weighted chin-ups (kg). Defaults to your Skill A pull-up weight and progresses independently.</div>
+      <input type="text" class="set-number-input" id="mcu-input" inputmode="decimal"
+        style="width:100%;margin-bottom:16px;font-size:24px;text-align:center;" placeholder="0" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="mcu-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="mcu-confirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Settings — Bodyweight Adjust -->
   <div class="modal-overlay" id="modal-bodyweight-adjust">
     <div class="modal-card">
@@ -2058,25 +2329,26 @@
   </div>
 
   <!-- Modal: Settings — Reset Confirm 1 -->
-  <div class="modal-overlay" id="modal-reset1">
+  <div class="modal-overlay" id="modal-reset1" role="dialog" aria-modal="true" aria-labelledby="mr1-title" aria-describedby="mr1-body">
     <div class="modal-card">
-      <div class="modal-title">Are you sure?</div>
-      <div class="modal-body">This cannot be undone. All training history, weights, and progress will be permanently deleted.</div>
+      <div class="modal-title" id="mr1-title">Clear all data?</div>
+      <div class="modal-body" id="mr1-body" style="margin-bottom:16px;">This permanently deletes all sessions, working weights, bodyweight logs, and settings.</div>
+      <button type="button" class="btn btn-secondary" id="mr1-export" style="margin-bottom:12px;">Export backup first</button>
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="mr1-cancel">Cancel</button>
-        <button class="btn btn-danger" id="mr1-next">Yes, Reset</button>
+        <button type="button" class="btn btn-ghost" id="mr1-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="mr1-next">Yes, Reset</button>
       </div>
     </div>
   </div>
 
   <!-- Modal: Settings — Reset Confirm 2 -->
-  <div class="modal-overlay" id="modal-reset2">
+  <div class="modal-overlay" id="modal-reset2" role="dialog" aria-modal="true" aria-labelledby="mr2-title" aria-describedby="mr2-body">
     <div class="modal-card">
-      <div class="modal-title" style="color:var(--danger);">Last warning</div>
-      <div class="modal-body">All your training history will be lost. This is irreversible.</div>
+      <div class="modal-title" id="mr2-title" style="color:var(--danger);">Last warning</div>
+      <div class="modal-body" id="mr2-body">All your training history will be lost. This is irreversible.</div>
       <div class="modal-actions">
-        <button class="btn btn-ghost" id="mr2-cancel">Cancel</button>
-        <button class="btn btn-danger" id="mr2-confirm">Delete Everything</button>
+        <button type="button" class="btn btn-ghost" id="mr2-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="mr2-confirm">Delete Everything</button>
       </div>
     </div>
   </div>
@@ -2113,8 +2385,8 @@
     // ODIN ENGINE IMPLEMENTATION
     // ═══════════════════════════════════════════════════════════════
 
-    const APP_VERSION = '1.3.0';
-    const BUILD_TIMESTAMP = '2026-10-28 21:05';
+    const APP_VERSION = '1.3.2';
+    const BUILD_TIMESTAMP = '2026-12-09 15:52';
 
     function escapeHtml(str) {
       return (str || '')
@@ -2141,6 +2413,12 @@
       '2s pause at the bottom (fully crunched)',
       '3s pause at the bottom',
       '3s lowering plus 2s pause at the bottom'
+    ];
+    const AB_VARIATION_SHORT = [
+      'Standard',
+      '2s pause',
+      '3s pause',
+      'Slow + pause'
     ];
 
     function getDefaultData() {
@@ -2187,6 +2465,9 @@
           skillBDipSets: 6,
           skillBDipReps: 3,
           skillMigratedV1: true,
+          skillBPullExercise: 'pullup',
+          skillBChinupWeight: null,
+          skillBMigratedV1: true,
           hypertrophySwapped: false
         },
         exercises: {
@@ -2242,6 +2523,11 @@
         if (data.profile.skillBDipReps === undefined) data.profile.skillBDipReps = 3;
         data.profile.skillMigratedV1 = true;
       }
+      if (!data.profile.skillBMigratedV1) {
+        if (data.profile.skillBPullExercise === undefined) data.profile.skillBPullExercise = 'pullup';
+        if (data.profile.skillBChinupWeight === undefined) data.profile.skillBChinupWeight = null;
+        data.profile.skillBMigratedV1 = true;
+      }
     }
 
     function loadData() {
@@ -2276,8 +2562,11 @@
         const hadEmomMig = data.profile.emomMigratedV1;
         const hadAbMig = data.profile.abMigratedV1;
         const hadSkillMig = data.profile.skillMigratedV1;
+        const hadSkillBMig = data.profile.skillBMigratedV1;
         runMigrations(data);
-        if (!hadEmomMig || !hadAbMig || !hadSkillMig) {
+        if (data.profile.skillBPullExercise === undefined) data.profile.skillBPullExercise = 'pullup';
+        if (data.profile.skillBChinupWeight === undefined) data.profile.skillBChinupWeight = null;
+        if (!hadEmomMig || !hadAbMig || !hadSkillMig || !hadSkillBMig) {
           saveData(data);
         }
         return data;
@@ -2566,8 +2855,117 @@
       if (prev) _activateScreen(prev);
     }
 
-    function showModal(id) { document.getElementById(id).classList.add('show'); }
-    function hideModal(id) { document.getElementById(id).classList.remove('show'); }
+    let _modalOpenerEl = null;
+    let _modalOpenStack = [];
+    let _modalHistoryPushed = false;
+    let _toastTimer = null;
+
+    function showSettingsToast(msg) {
+      const el = document.getElementById('settings-toast');
+      if (!el || !msg) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        _toastTimer = null;
+      }, 3500);
+    }
+
+    function announceSettingsChange(msg) {
+      const el = document.getElementById('settings-sr-announce');
+      if (!el || !msg) return;
+      el.textContent = '';
+      el.textContent = msg;
+    }
+
+    function getSwapToastMessage(hypertrophySwapped) {
+      return hypertrophySwapped
+        ? 'Hypertrophy A is now on Saturday'
+        : 'Hypertrophy A is now on Friday';
+    }
+
+    function getClearStreakToastMessage() {
+      return 'Fail streak cleared';
+    }
+
+    function countStoredSessions(data) {
+      if (!data || !data.exercises) return 0;
+      const pSess = (data.exercises.pullups && data.exercises.pullups.sessions) || [];
+      const dSess = (data.exercises.dips && data.exercises.dips.sessions) || [];
+      const keys = new Set();
+      [...pSess, ...dSess].forEach((s, idx) => {
+        if (s && s.date && s.type) keys.add(`${s.date}_${s.type}`);
+        else keys.add(`idx_${idx}`);
+      });
+      return keys.size;
+    }
+
+    function getResetConfirmMessage(data) {
+      const count = countStoredSessions(data);
+      const sessWord = count === 1 ? 'session' : 'sessions';
+      return `This permanently deletes ${count} ${sessWord} and all weights, bodyweight logs, and settings.`;
+    }
+
+    function showModal(id, defaultFocusId = null) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (_modalOpenStack.length === 0 && typeof document !== 'undefined' && document.activeElement) {
+        _modalOpenerEl = document.activeElement;
+      }
+      if (!_modalOpenStack.includes(id)) _modalOpenStack.push(id);
+      el.classList.add('show');
+      if (typeof window !== 'undefined' && window.history && typeof window.history.pushState === 'function' && !_modalHistoryPushed) {
+        try {
+          window.history.pushState({ odinModal: id }, '');
+          _modalHistoryPushed = true;
+        } catch (_) {}
+      }
+      const focusTarget = (defaultFocusId && document.getElementById(defaultFocusId)) ||
+        (typeof el.querySelector === 'function' ? el.querySelector('button, input, [tabindex]') : null);
+      if (focusTarget && typeof focusTarget.focus === 'function') {
+        focusTarget.focus();
+      }
+    }
+
+    function hideModal(id, opts = {}) {
+      const { fromPopstate = false, restoreFocus = true } = opts;
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('show');
+      _modalOpenStack = _modalOpenStack.filter(m => m !== id);
+      if (_modalOpenStack.length === 0) {
+        if (_modalHistoryPushed && !fromPopstate && typeof window !== 'undefined' && window.history && typeof window.history.back === 'function') {
+          _modalHistoryPushed = false;
+          try { window.history.back(); } catch (_) {}
+        } else if (fromPopstate) {
+          _modalHistoryPushed = false;
+        }
+        if (restoreFocus && _modalOpenerEl && typeof _modalOpenerEl.focus === 'function') {
+          const opener = _modalOpenerEl;
+          _modalOpenerEl = null;
+          opener.focus();
+        } else if (restoreFocus) {
+          _modalOpenerEl = null;
+        }
+      }
+    }
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && _modalOpenStack.length > 0) {
+          const topId = _modalOpenStack[_modalOpenStack.length - 1];
+          hideModal(topId, { restoreFocus: true });
+        }
+      });
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('popstate', () => {
+        if (_modalOpenStack.length > 0) {
+          const topId = _modalOpenStack[_modalOpenStack.length - 1];
+          hideModal(topId, { fromPopstate: true, restoreFocus: true });
+        }
+      });
+    }
 
     // ═══════════════════════════════════════════════════════════════
     // ONBOARDING
@@ -2743,7 +3141,7 @@
       ${previewHTML}`;
 
         cta.innerHTML = `<button class="btn btn-secondary" id="btn-unscheduled">Log Unscheduled Session</button>`;
-        document.getElementById('btn-unscheduled')?.addEventListener('click', () => showScreen('s-ex-select'));
+        document.getElementById('btn-unscheduled')?.addEventListener('click', () => { updateExSelectLabels(); showScreen('s-ex-select'); });
         bindBwNudgeEvents();
 
         if (data.profile.showEmomMaxRepsPrompt) {
@@ -2803,12 +3201,14 @@
         const sbPuR = data.profile.skillBPullupReps || 3;
         const sbDipS = data.profile.skillBDipSets || 6;
         const sbDipR = data.profile.skillBDipReps || 3;
+        const sbIsChinup = data.profile.skillBPullExercise === 'chinup';
+        const sbPuW = sbIsChinup ? roundTo125(data.profile.skillBChinupWeight != null ? data.profile.skillBChinupWeight : pW) : pW;
         cards = `
       <div class="presc-card">
-        <div class="presc-ex-name">1. Weighted Pull-ups</div>
-        <div class="presc-weight">${fmtWeight(pW)}<span>kg</span></div>
+        <div class="presc-ex-name">1. ${sbIsChinup ? 'Weighted Chin-ups' : 'Weighted Pull-ups'}</div>
+        <div class="presc-weight">${fmtWeight(sbPuW)}<span>kg</span></div>
         <div class="presc-sets">${sbPuS} sets × ${sbPuR} reps</div>
-        <div class="presc-rir">Mirrors Skill A weight</div>
+        <div class="presc-rir">${sbIsChinup ? 'Independent chin-up weight' : 'Mirrors Skill A weight'}</div>
       </div>
       <div class="presc-card">
         <div class="presc-ex-name">2. Weighted Dips</div>
@@ -2926,6 +3326,81 @@
       _startSessionDirect(sessionType, wasUnscheduled);
     }
 
+    function updateExSelectLabels(dataArg) {
+      const d = dataArg || loadData();
+      if (!d || !d.profile) return;
+      const p = d.profile;
+      const saBtn = document.querySelector('#s-ex-select .option-btn[data-type="skill_a"]');
+      const sbBtn = document.querySelector('#s-ex-select .option-btn[data-type="skill_b"]');
+      if (saBtn) saBtn.textContent = `SKILL A — Pull-ups ${p.skillAPullupSets || 3}×${p.skillAPullupReps || 6}, Dips ${p.skillADipSets || 3}×${p.skillADipReps || 6}`;
+      if (sbBtn) {
+        const pullLabel = p.skillBPullExercise === 'chinup' ? 'Chin-ups' : 'Pull-ups';
+        sbBtn.textContent = `SKILL B — ${pullLabel} ${p.skillBPullupSets || 6}×${p.skillBPullupReps || 3}, Dips ${p.skillBDipSets || 6}×${p.skillBDipReps || 3}`;
+      }
+    }
+
+    function buildSessionMovements(sessionType, data, shouldIncludeAbs = false) {
+      const prof = (data && data.profile) || {};
+      const movs = [];
+      if (sessionType === 'skill_a' || sessionType === 'skill_b') {
+        const saPuSets = prof.skillAPullupSets || 3;
+        const saPuReps = prof.skillAPullupReps || 6;
+        const saDipSets = prof.skillADipSets || 3;
+        const saDipReps = prof.skillADipReps || 6;
+        const sbPuSets = prof.skillBPullupSets || 6;
+        const sbPuReps = prof.skillBPullupReps || 3;
+        const sbDipSets = prof.skillBDipSets || 6;
+        const sbDipReps = prof.skillBDipReps || 3;
+        const sbIsChinup = sessionType === 'skill_b' && prof.skillBPullExercise === 'chinup';
+        const sbFormCue = sbIsChinup ? 'Underhand grip, shoulder width, full hang to chin over the bar.' : '';
+        movs.push(
+          {
+            id: 'pullups',
+            name: sbIsChinup ? 'Weighted Chin-ups' : 'Weighted Pull-ups',
+            totalSets: sessionType === 'skill_a' ? saPuSets : sbPuSets,
+            targetReps: sessionType === 'skill_a' ? saPuReps : sbPuReps,
+            isSkillB: sessionType === 'skill_b',
+            isChinup: sbIsChinup,
+            exerciseKey: sbIsChinup ? 'chinup' : 'pullup',
+            formCue: sbFormCue,
+            showNewExerciseNote: sbIsChinup && !!prof.skillBChinupFirstSessionNote
+          },
+          {
+            id: 'dips',
+            name: 'Weighted Dips',
+            totalSets: sessionType === 'skill_a' ? saDipSets : sbDipSets,
+            targetReps: sessionType === 'skill_a' ? saDipReps : sbDipReps
+          }
+        );
+      } else if (sessionType === 'hypertrophy_a') {
+        movs.push(
+          { id: 'emom_pullups', name: 'Pull-ups EMOM', isEmom: true },
+          { id: 'hyp_dips', name: 'Weighted Dips', totalSets: 1, targetReps: 3, isCluster: true }
+        );
+      } else if (sessionType === 'hypertrophy_b') {
+        const hbSets = prof.hbPullupSets || 3;
+        const hbReps = prof.hbPullupReps || 12;
+        movs.push(
+          { id: 'pullups', name: 'Weighted Pull-ups', totalSets: hbSets, targetReps: hbReps, isHbPullups: true },
+          { id: 'hyp_dips', name: 'Weighted Dips', totalSets: 5, repTargets: [10, 8, 6, 4, 2], isHypDips: true }
+        );
+      }
+
+      if (shouldIncludeAbs) {
+        const abVar = prof.abVariation || 0;
+        movs.push({
+          id: 'cable_crunch',
+          name: 'Cable Crunch',
+          totalSets: prof.abSets || 3,
+          targetReps: prof.abTargetReps || 15,
+          variation: abVar,
+          variationName: AB_VARIATIONS[abVar] || 'Standard',
+          isAb: true
+        });
+      }
+      return movs;
+    }
+
     function _startSessionDirect(sessionType, wasUnscheduled = false) {
       SS.sessionType = sessionType;
       SS.wasUnscheduled = wasUnscheduled;
@@ -2941,45 +3416,7 @@
       const currentDay = new Date().getDay();
       const shouldIncludeAbs = isAbDay(currentDay, data.profile) || (wasUnscheduled && isSessionTypeAbDay(sessionType, data.profile));
 
-      if (sessionType === 'skill_a' || sessionType === 'skill_b') {
-        const saPuSets = data.profile.skillAPullupSets || 3;
-        const saPuReps = data.profile.skillAPullupReps || 6;
-        const saDipSets = data.profile.skillADipSets || 3;
-        const saDipReps = data.profile.skillADipReps || 6;
-        const sbPuSets = data.profile.skillBPullupSets || 6;
-        const sbPuReps = data.profile.skillBPullupReps || 3;
-        const sbDipSets = data.profile.skillBDipSets || 6;
-        const sbDipReps = data.profile.skillBDipReps || 3;
-        SS.movements = [
-          { id: 'pullups', name: 'Weighted Pull-ups', totalSets: sessionType === 'skill_a' ? saPuSets : sbPuSets, targetReps: sessionType === 'skill_a' ? saPuReps : sbPuReps },
-          { id: 'dips', name: 'Weighted Dips', totalSets: sessionType === 'skill_a' ? saDipSets : sbDipSets, targetReps: sessionType === 'skill_a' ? saDipReps : sbDipReps }
-        ];
-      } else if (sessionType === 'hypertrophy_a') {
-        SS.movements = [
-          { id: 'emom_pullups', name: 'Pull-ups EMOM', isEmom: true },
-          { id: 'hyp_dips', name: 'Weighted Dips', totalSets: 1, targetReps: 3, isCluster: true }
-        ];
-      } else if (sessionType === 'hypertrophy_b') {
-        const hbSets = data.profile.hbPullupSets || 3;
-        const hbReps = data.profile.hbPullupReps || 12;
-        SS.movements = [
-          { id: 'pullups', name: 'Weighted Pull-ups', totalSets: hbSets, targetReps: hbReps, isHbPullups: true },
-          { id: 'hyp_dips', name: 'Weighted Dips', totalSets: 5, repTargets: [10, 8, 6, 4, 2], isHypDips: true }
-        ];
-      }
-
-      if (shouldIncludeAbs) {
-        const abVar = data.profile.abVariation || 0;
-        SS.movements.push({
-          id: 'cable_crunch',
-          name: 'Cable Crunch',
-          totalSets: data.profile.abSets || 3,
-          targetReps: data.profile.abTargetReps || 15,
-          variation: abVar,
-          variationName: AB_VARIATIONS[abVar] || 'Standard',
-          isAb: true
-        });
-      }
+      SS.movements = buildSessionMovements(sessionType, data, shouldIncludeAbs);
 
       persistSS();
       showScreen('s-session');
@@ -3013,7 +3450,11 @@
       }
 
       let weight = 0;
-      if (mov.id === 'pullups') weight = mov.isHbPullups ? (data.profile.hbPullupWeight || 0) : (data.exercises.pullups.currentWeight || 0);
+      if (mov.id === 'pullups') {
+        if (mov.isHbPullups) weight = data.profile.hbPullupWeight || 0;
+        else if (mov.isChinup) weight = data.profile.skillBChinupWeight != null ? data.profile.skillBChinupWeight : (data.exercises.pullups.currentWeight || 0);
+        else weight = data.exercises.pullups.currentWeight || 0;
+      }
       else if (mov.id === 'dips') weight = data.exercises.dips.currentWeight || 0;
       else if (mov.isCluster) weight = data.exercises.dips.currentWeight || 0;
       else if (mov.isHypDips) weight = getHypDipWeight(data);
@@ -3180,10 +3621,14 @@
         targetReps = mov.repTargets[SS.currentSetNum - 1];
       }
 
+      const cueHtml = mov.formCue ? `<div id="session-form-cue" style="font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px;">${mov.formCue}</div>` : '';
+      const newExNoteHtml = mov.showNewExerciseNote ? `<div id="session-new-ex-note" style="font-size:13px;color:var(--accent);line-height:1.4;margin-top:8px;padding:8px 12px;background:rgba(255,214,0,0.08);border:1px solid rgba(255,214,0,0.25);border-radius:var(--radius-sm);">New exercise. If you can't complete every set, the weight holds.</div>` : '';
       container.innerHTML = `
     <div style="text-align:center;margin-bottom:14px;">
       <div class="session-ex-name" style="font-size:22px;margin-bottom:4px;">${mov.name}</div>
-      <div class="session-presc-weight" style="margin:6px 0 12px;">${fmtWeight(weight)}<span>kg</span></div>
+      <div class="session-presc-weight" style="margin:6px 0 8px;">${fmtWeight(weight)}<span>kg</span></div>
+      ${cueHtml}
+      ${newExNoteHtml}
     </div>
     <div class="set-input-grid">
       <div class="set-field-wrap">
@@ -3276,6 +3721,28 @@
       }
     }
 
+    function calcSkillBChinupIncrement(sets, targetSets, targetReps) {
+      const nSets = targetSets || 6;
+      const nReps = targetReps || 3;
+      if (!sets || sets.length < nSets) return 0;
+      if (sets.slice(0, nSets).every(s => (s.reps || 0) >= nReps)) {
+        return 2.5;
+      }
+      return 0;
+    }
+
+    function applySkillBChinupProgression(data, sets, targetSets, targetReps) {
+      const prof = (data && data.profile) || {};
+      const nSets = targetSets || prof.skillBPullupSets || 6;
+      const nReps = targetReps || prof.skillBPullupReps || 3;
+      const inc = calcSkillBChinupIncrement(sets, nSets, nReps);
+      if (inc > 0 && data && data.profile) {
+        const baseW = data.profile.skillBChinupWeight != null ? data.profile.skillBChinupWeight : 0;
+        data.profile.skillBChinupWeight = roundTo125(baseW + inc);
+      }
+      return inc;
+    }
+
     function calcHbPullupIncrement(sets, targetSets, targetReps) {
       const nSets = targetSets || 3;
       const nReps = targetReps || 12;
@@ -3334,11 +3801,34 @@
         };
         sessRecord.skillA = sessRecord.detail;
       } else if (SS.sessionType === 'skill_b') {
+        const sbPuMov = SS.movements.find(m => m.id === 'pullups');
+        const sbDipMov = SS.movements.find(m => m.id === 'dips');
+        const sbIsChinup = !!(sbPuMov && sbPuMov.isChinup);
+        const sbExKey = sbIsChinup ? 'chinup' : 'pullup';
+        const sbPuWeightUsed = sbIsChinup
+          ? (data.profile.skillBChinupWeight != null ? data.profile.skillBChinupWeight : puWeightUsed)
+          : puWeightUsed;
+        const sbPuSetsTarget = sbPuMov?.totalSets || data.profile.skillBPullupSets || 6;
+        const sbPuRepsTarget = sbPuMov?.targetReps || data.profile.skillBPullupReps || 3;
+        const sbDipSetsTarget = sbDipMov?.totalSets || data.profile.skillBDipSets || 6;
+        const sbDipRepsTarget = sbDipMov?.targetReps || data.profile.skillBDipReps || 3;
+        const sbChinupProgressed = sbIsChinup && calcSkillBChinupIncrement(puSets, sbPuSetsTarget, sbPuRepsTarget) > 0;
         sessRecord.detail = {
-
-
-          pullups: { weightUsed: puWeightUsed, sets: puSets.map(s => s.reps) },
-          dips: { weightUsed: dipWeightUsed, sets: dipSets.map(s => s.reps) }
+          pullExercise: sbExKey,
+          pullups: {
+            weightUsed: sbPuWeightUsed,
+            sets: puSets.map(s => s.reps),
+            exerciseKey: sbExKey,
+            progressed: sbChinupProgressed,
+            targetSets: sbPuSetsTarget,
+            targetReps: sbPuRepsTarget
+          },
+          dips: {
+            weightUsed: dipWeightUsed,
+            sets: dipSets.map(s => s.reps),
+            targetSets: sbDipSetsTarget,
+            targetReps: sbDipRepsTarget
+          }
         };
       } else if (SS.sessionType === 'hypertrophy_a') {
         const totalEmomReps = emomSets.reduce((sum, s) => sum + (s.reps || 0), 0);
@@ -3410,6 +3900,14 @@
         if (SS.loggedSets['dips']) {
           applySkillAProgression(data, 'dips', SS.loggedSets['dips'], data.exercises.dips.currentWeight || 0);
         }
+      } else if (SS.sessionType === 'skill_b') {
+        const sbPuMov = SS.movements.find(m => m.id === 'pullups');
+        if (sbPuMov && sbPuMov.isChinup && SS.loggedSets['pullups']) {
+          applySkillBChinupProgression(data, SS.loggedSets['pullups'], sbPuMov.totalSets, sbPuMov.targetReps);
+          if (data.profile.skillBChinupFirstSessionNote) {
+            data.profile.skillBChinupFirstSessionNote = false;
+          }
+        }
       } else if (SS.sessionType === 'hypertrophy_b') {
         if (SS.loggedSets['pullups']) {
           applyHbPullupProgression(data, SS.loggedSets['pullups']);
@@ -3437,10 +3935,11 @@
       };
       document.getElementById('complete-subtitle').textContent = titleMap[sessionType] || 'Great session!';
 
+      const isSbChinupComplete = sessionType === 'skill_b' && (sessRecord?.detail?.pullExercise === 'chinup' || sessRecord?.detail?.pullups?.exerciseKey === 'chinup');
       Object.keys(loggedSets).forEach(key => {
         const sets = loggedSets[key];
         let label = key.toUpperCase();
-        if (key === 'pullups') label = 'Weighted Pull-ups';
+        if (key === 'pullups') label = isSbChinupComplete ? 'Weighted Chin-ups' : 'Weighted Pull-ups';
         if (key === 'dips') label = 'Weighted Dips';
         if (key === 'emom_pullups') {
           const dur = sessRecord?.detail?.emomPullups?.durationMins || sets.length;
@@ -3461,6 +3960,14 @@
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--accent);font-weight:700;">
         ⚡ Skill A Progression applied for next session!
       </div>`;
+      } else if (sessionType === 'skill_b') {
+        const pu = sessRecord?.detail?.pullups;
+        if (isSbChinupComplete && pu?.progressed) {
+          html += `
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--accent);font-weight:700;">
+        ⚡ Skill B Chin-up Progression applied (+2.5kg for next session)!
+      </div>`;
+        }
       } else if (sessionType === 'hypertrophy_b') {
         const pu = sessRecord?.detail?.pullups;
         if (pu?.progressed) {
@@ -3542,6 +4049,15 @@
       const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    }
+
+    function getSkillBHistoryInfo(detail) {
+      const key = (detail?.pullExercise || detail?.pullups?.exerciseKey) === 'chinup' ? 'chinup' : 'pullup';
+      return {
+        exerciseKey: key,
+        shortLabel: key === 'chinup' ? 'Chin-ups' : 'Pull-ups',
+        fullLabel: key === 'chinup' ? 'Weighted Chin-ups' : 'Weighted Pull-ups'
+      };
     }
 
     function renderHistoryScreen() {
@@ -3655,10 +4171,12 @@
               ${pdSetsText}
             </div>`;
         } else if (s.type === 'skill_b') {
+          const sbInfo = getSkillBHistoryInfo(detail);
           const pu = detail?.pullups || { weightUsed: 0, sets: [] };
           const d = detail?.dips || { weightUsed: 0, sets: [] };
           const hp = detail?.highPullups || { sets: [] };
-          exSummary = `Pull-ups ${pu.weightUsed > 0 ? pu.weightUsed + 'kg' : 'BW'} • Dips ${d.weightUsed > 0 ? d.weightUsed + 'kg' : 'BW'} • High Pull-ups`;
+          const sbPuBadge = (sbInfo.exerciseKey === 'chinup' && pu.progressed) ? `<span class="inc-chip up" style="font-size:10px;padding:2px 6px;margin-left:6px;">+2.5kg</span>` : '';
+          exSummary = `${sbInfo.shortLabel} ${pu.weightUsed > 0 ? pu.weightUsed + 'kg' : 'BW'} • Dips ${d.weightUsed > 0 ? d.weightUsed + 'kg' : 'BW'} • High Pull-ups`;
 
           const puSetsText = (pu.sets || []).map((r, i) => `<div class="history-set-row">Set ${i + 1}: ${r} reps</div>`).join('') || '<div class="history-set-row">6 sets × 3 reps</div>';
           const dipSetsText = (d.sets || []).map((r, i) => `<div class="history-set-row">Set ${i + 1}: ${r} reps</div>`).join('') || '<div class="history-set-row">6 sets × 3 reps</div>';
@@ -3666,7 +4184,7 @@
 
           bodyHTML = `
             <div class="history-ex-section">
-              <div class="history-ex-name">1. Weighted Pull-ups</div>
+              <div class="history-ex-name">1. ${sbInfo.fullLabel} ${sbPuBadge}</div>
               <div class="history-ex-weight">${pu.weightUsed > 0 ? pu.weightUsed + 'kg' : 'BW'}</div>
               ${puSetsText}
             </div>
@@ -3825,7 +4343,8 @@
 
     const PROGRESS_EX_ORDER = [
       { id: 'pullups', label: 'PULL-UPS' },
-      { id: 'dips', label: 'DIPS' }
+      { id: 'dips', label: 'DIPS' },
+      { id: 'chinups', label: 'CHIN-UPS (SKILL B)' }
     ];
 
     function renderProgressScreen() {
@@ -3862,9 +4381,34 @@
 
     const ODIN_TRANSITION_DATE = '2026-08-28';
 
+    function getSkillBPullProgressSeries(sessions, exerciseKey = 'chinup', period = 'all') {
+      const targetKey = exerciseKey === 'chinup' ? 'chinup' : 'pullup';
+      const byDate = {};
+      (sessions || []).forEach(s => {
+        if (!s || !s.date || s.type !== 'skill_b') return;
+        const detail = s.detail || {};
+        const key = (detail.pullExercise || detail.pullups?.exerciseKey) === 'chinup' ? 'chinup' : 'pullup';
+        if (key !== targetKey) return;
+        const w = detail.pullups && detail.pullups.weightUsed !== undefined ? detail.pullups.weightUsed : (s.weightUsed !== undefined ? s.weightUsed : null);
+        if (w === null || isNaN(w)) return;
+        if (!byDate[s.date] || w > byDate[s.date].weight) {
+          byDate[s.date] = { date: s.date, weight: w };
+        }
+      });
+      let points = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
+      const cutStr = getPeriodCutStr(period);
+      if (cutStr) points = points.filter(p => p.date >= cutStr);
+      return points;
+    }
+
     function getProgressPoints(exId, period) {
       const data = loadData();
-      if (!data || !data.exercises || !data.exercises[exId]) return [];
+      if (!data || !data.exercises) return [];
+      if (exId === 'chinups') {
+        const puSessions = data.exercises.pullups?.sessions || [];
+        return getSkillBPullProgressSeries(puSessions, 'chinup', period);
+      }
+      if (!data.exercises[exId]) return [];
       const ex = data.exercises[exId];
       const rawSessions = ex.sessions || [];
 
@@ -3886,6 +4430,8 @@
 
       rawSessions.forEach(s => {
         if (!s.date) return;
+        const sbExKey = s.detail?.pullExercise || s.detail?.pullups?.exerciseKey;
+        if (exId === 'pullups' && sbExKey === 'chinup') return;
 
         const w = extractWeight(s);
         if (w === null || isNaN(w)) return;
@@ -3938,7 +4484,9 @@
     function renderProgressContent() {
       const data = loadData();
       if (!data) return;
-      const ex = data.exercises[progressEx] || { currentWeight: 0, oneRM: 0 };
+      const ex = progressEx === 'chinups'
+        ? { currentWeight: data.profile?.skillBChinupWeight != null ? data.profile.skillBChinupWeight : 0, oneRM: 0 }
+        : (data.exercises[progressEx] || { currentWeight: 0, oneRM: 0 });
       const points = getProgressPoints(progressEx, progressPeriod);
       const container = document.getElementById('progress-content');
       if (!container) return;
@@ -4238,9 +4786,112 @@
 
     // In-memory collapsible section state for Settings (not persisted)
     const _settingsOpen = {
+      athlete: true,
+      weights: true,
+      schedule: false,
+      skillDays: false,
+      emom: false,
+      abs: false,
+      data: false,
       'emom-adv': false,
       'ab-adv': false
     };
+    const _cardFadeTimers = {};
+
+    function getSettingsSummaries(data) {
+      if (!data) return {};
+      const pW = roundTo125((data.exercises && data.exercises.pullups && data.exercises.pullups.currentWeight) || 0);
+      const dW = roundTo125((data.exercises && data.exercises.dips && data.exercises.dips.currentWeight) || 0);
+      const prof = data.profile || {};
+      const bw = prof.bodyweight;
+      const sbIsChinup = prof.skillBPullExercise === 'chinup';
+      const sbCw = prof.skillBChinupWeight != null ? roundTo125(prof.skillBChinupWeight) : pW;
+      const saPuSets = prof.skillAPullupSets || 3;
+      const saPuReps = prof.skillAPullupReps || 6;
+      const saDipSets = prof.skillADipSets || 3;
+      const saDipReps = prof.skillADipReps || 6;
+      const sbPuSets = prof.skillBPullupSets || 6;
+      const sbPuReps = prof.skillBPullupReps || 3;
+      const sbDipSets = prof.skillBDipSets || 6;
+      const sbDipReps = prof.skillBDipReps || 3;
+      const emomRpm = prof.emomRepsPerMin || 3;
+      const emomDur = prof.emomDurationMins || 30;
+      const emomWt = prof.emomWeight || 0;
+      const abDaysArr = Array.isArray(prof.abDays) ? prof.abDays : [3, 6];
+      const abTargR = prof.abTargetReps || 15;
+      const abVarIdx = prof.abVariation || 0;
+      const abSetsN = prof.abSets || 3;
+
+      const DAY_MAP = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+      const activeDayNames = [1, 2, 3, 4, 5, 6, 0].filter(d => abDaysArr.includes(d)).map(d => DAY_MAP[d]);
+      const swapped = !!prof.hypertrophySwapped;
+
+      return {
+        athlete: `${prof.name || 'Athlete'} · ${bw ? bw + 'kg' : 'Not set'}`,
+        weights: `Skill A ${fmtWeight(pW)} / ${fmtWeight(dW)}kg · ${sbIsChinup ? 'Chin-ups ' + fmtWeight(sbCw) + 'kg' : 'Skill B = A'}`,
+        schedule: `${swapped ? 'Hyp A Sat, Hyp B Fri' : 'Hyp A Fri, Hyp B Sat'}. Ab: ${activeDayNames.length ? activeDayNames.join(', ') : 'None'}`,
+        skillDays: `A: ${saPuSets}x${saPuReps} pull-ups, ${saDipSets}x${saDipReps} dips. B: ${sbPuSets}x${sbPuReps} ${sbIsChinup ? 'chin-ups' : 'pull-ups'}, ${sbDipSets}x${sbDipReps} dips`,
+        emom: `${emomRpm} reps/min x ${emomDur} min${emomWt > 0 ? ' +' + fmtWeight(emomWt) + 'kg' : ''} = ${emomRpm * emomDur} reps`,
+        abs: `${abTargR} reps, ${AB_VARIATION_SHORT[abVarIdx] || 'Standard'}, ${abSetsN} sets`,
+        data: ''
+      };
+    }
+
+    function syncStepperState(minId, plusId, val, min, max) {
+      const minBtn = typeof minId === 'string' ? document.getElementById(minId) : minId;
+      const plusBtn = typeof plusId === 'string' ? document.getElementById(plusId) : plusId;
+      if (minBtn) {
+        const atMin = val <= min;
+        minBtn.disabled = atMin;
+        if (typeof minBtn.setAttribute === 'function') minBtn.setAttribute('aria-disabled', atMin ? 'true' : 'false');
+      }
+      if (plusBtn) {
+        const atMax = val >= max;
+        plusBtn.disabled = atMax;
+        if (typeof plusBtn.setAttribute === 'function') plusBtn.setAttribute('aria-disabled', atMax ? 'true' : 'false');
+      }
+    }
+
+    function toggleSettingsCard(sec) {
+      _settingsOpen[sec] = !_settingsOpen[sec];
+      const open = !!_settingsOpen[sec];
+      if (_cardFadeTimers[sec]) {
+        clearTimeout(_cardFadeTimers[sec]);
+        _cardFadeTimers[sec] = null;
+      }
+      const wrap = document.querySelector(`.settings-card-wrap[data-section="${sec}"]`);
+      const hdr = document.querySelector(`.settings-card-hdr[data-card="${sec}"]`);
+      const body = document.getElementById('cardbody-' + sec);
+      if (wrap) wrap.classList.toggle('open', open);
+      if (hdr && typeof hdr.setAttribute === 'function') {
+        hdr.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (!body) return;
+
+      const reduced = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hasRaf = typeof requestAnimationFrame === 'function';
+      if (open) {
+        body.hidden = false;
+        if (reduced || !hasRaf) {
+          body.style.opacity = '1';
+        } else {
+          body.style.opacity = '0';
+          requestAnimationFrame(() => {
+            if (_settingsOpen[sec]) body.style.opacity = '1';
+          });
+        }
+      } else {
+        body.style.opacity = '0';
+        if (reduced || !hasRaf) {
+          body.hidden = true;
+        } else {
+          _cardFadeTimers[sec] = setTimeout(() => {
+            _cardFadeTimers[sec] = null;
+            if (!_settingsOpen[sec]) body.hidden = true;
+          }, 190);
+        }
+      }
+    }
 
     function buildSettingsHtml(data) {
       if (!data) return '';
@@ -4249,39 +4900,59 @@
       const hypW = getHypDipWeight(data);
       const prof = data.profile || {};
       const bw = prof.bodyweight;
+      const summaries = getSettingsSummaries(data);
 
-      // ─── Settings helper functions ────────────────────────────────
-      function _row(label, sublabel, rightHtml, border=true) {
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;${border?'border-bottom:1px solid var(--border);':''}">
-          <div>${sublabel!==''?`<div style="font-size:14px;font-weight:700;color:var(--text);">${label}</div><div style="font-size:12px;color:var(--muted);">${sublabel}</div>`:`<div style="font-size:14px;font-weight:700;color:var(--text);">${label}</div>`}</div>
-          <div>${rightHtml}</div>
+      function _card(secId, title, summaryText, innerHtml, showSummary = true) {
+        const open = !!_settingsOpen[secId];
+        return `
+      <div class="card settings-card-wrap${open ? ' open' : ''}" data-section="${secId}">
+        <button type="button" class="settings-card-hdr" data-card="${secId}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="cardbody-${secId}">
+          <div class="settings-card-hdr-text">
+            <div class="settings-card-title">${title}</div>
+            ${showSummary && summaryText ? `<div class="settings-card-summary">${summaryText}</div>` : ''}
+          </div>
+          <span class="settings-card-chev" aria-hidden="true">›</span>
+        </button>
+        <div class="settings-card-body" id="cardbody-${secId}" style="opacity:${open ? '1' : '0'};" ${open ? '' : 'hidden'}>
+          ${innerHtml}
+        </div>
+      </div>`;
+      }
+      function _row(label, sublabel, rightHtml, border = true) {
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;${border ? 'border-bottom:1px solid var(--border);' : ''}">
+          <div style="flex:1;min-width:0;">${sublabel !== '' ? `<div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;">${label}</div><div style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px;">${sublabel}</div>` : `<div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;">${label}</div>`}</div>
+          <div style="flex-shrink:0;">${rightHtml}</div>
         </div>`;
       }
-      function _editBtn(id, txt='Adjust') {
-        return `<button class="btn btn-ghost" id="${id}" style="width:auto;height:32px;padding:0 12px;font-size:12px;">${txt}</button>`;
+      function _editBtn(id, txt = 'Adjust') {
+        return `<button type="button" class="btn btn-ghost" id="${id}" style="width:auto;min-width:44px;min-height:44px;height:auto;padding:8px 16px;font-size:13px;line-height:1.4;touch-action:manipulation;">${txt}</button>`;
       }
-      function _stepper(minId, valId, valHtml, plusId, minW='28px') {
-        return `<div style="display:flex;align-items:center;gap:10px;">
-          <button class="stepper-btn" id="${minId}">−</button>
+      function _stepper(minId, valId, valHtml, plusId, minW = '28px', label = 'value', min = null, max = null, numVal = null) {
+        const atMin = min !== null && numVal !== null && numVal <= min;
+        const atMax = max !== null && numVal !== null && numVal >= max;
+        return `<div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="stepper-btn" id="${minId}" aria-label="Decrease ${label}"${atMin ? ' disabled aria-disabled="true"' : ' aria-disabled="false"'}>−</button>
           <span id="${valId}" style="font-size:18px;font-weight:900;color:var(--accent);min-width:${minW};text-align:center;">${valHtml}</span>
-          <button class="stepper-btn" id="${plusId}">+</button>
+          <button type="button" class="stepper-btn" id="${plusId}" aria-label="Increase ${label}"${atMax ? ' disabled aria-disabled="true"' : ' aria-disabled="false"'}>+</button>
         </div>`;
       }
-      function _stepperSm(minId, valId, val, plusId) {
-        return `<span style="display:inline-flex;align-items:center;gap:4px;">
-          <button class="stepper-btn" id="${minId}" style="width:32px;height:32px;font-size:16px;">−</button>
-          <span id="${valId}" style="font-size:16px;font-weight:900;color:var(--accent);min-width:22px;text-align:center;">${val}</span>
-          <button class="stepper-btn" id="${plusId}" style="width:32px;height:32px;font-size:16px;">+</button>
+      function _stepperSm(minId, valId, val, plusId, label = 'value', min = 1, max = 10) {
+        const atMin = val <= min;
+        const atMax = val >= max;
+        return `<span style="display:inline-flex;align-items:center;gap:8px;">
+          <button type="button" class="stepper-btn sm" id="${minId}" aria-label="Decrease ${label}"${atMin ? ' disabled aria-disabled="true"' : ' aria-disabled="false"'}>−</button>
+          <span id="${valId}" style="font-size:16px;font-weight:900;color:var(--accent);min-width:24px;text-align:center;">${val}</span>
+          <button type="button" class="stepper-btn sm" id="${plusId}" aria-label="Increase ${label}"${atMax ? ' disabled aria-disabled="true"' : ' aria-disabled="false"'}>+</button>
         </span>`;
       }
       function _advSubsec(secId, bodyHtml) {
         const open = !!_settingsOpen[secId];
-        return `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:2px;">
-          <div class="settings-adv-toggle" data-sec="${secId}" style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;cursor:pointer;user-select:none;-webkit-user-select:none;">
-            <div style="font-size:12px;font-weight:700;letter-spacing:0.04em;color:var(--accent);">${open?'Hide advanced tuning':'Show advanced tuning'}</div>
-            <div id="chev-${secId}" style="font-size:18px;font-weight:700;color:var(--accent);transition:transform 0.2s;${open?'transform:rotate(90deg);':''}">›</div>
-          </div>
-          <div id="secbody-${secId}" style="${open?'':'display:none;'}">${bodyHtml}</div>
+        return `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:4px;">
+          <button type="button" class="settings-adv-toggle" data-sec="${secId}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="secbody-${secId}">
+            <span style="font-size:13px;font-weight:700;letter-spacing:0.04em;color:var(--accent);line-height:1.4;">${open ? 'Hide advanced tuning' : 'Show advanced tuning'}</span>
+            <span id="chev-${secId}" aria-hidden="true" style="font-size:18px;font-weight:700;color:var(--accent);${open ? 'transform:rotate(90deg);' : ''}">›</span>
+          </button>
+          <div id="secbody-${secId}" ${open ? '' : 'hidden'}>${bodyHtml}</div>
         </div>`;
       }
 
@@ -4294,6 +4965,8 @@
       const sbPuReps = prof.skillBPullupReps || 3;
       const sbDipSets = prof.skillBDipSets || 6;
       const sbDipReps = prof.skillBDipReps || 3;
+      const sbIsChinup = prof.skillBPullExercise === 'chinup';
+      const sbCw = prof.skillBChinupWeight != null ? roundTo125(prof.skillBChinupWeight) : pW;
       const hbPuSets = prof.hbPullupSets || 3;
       const hbPuReps = prof.hbPullupReps || 12;
       const emomRpm  = prof.emomRepsPerMin || 3;
@@ -4308,7 +4981,7 @@
       const emomFDr  = prof.emomFailDrop !== undefined ? prof.emomFailDrop : 2;
       const emomFSt  = prof.emomFailStreak || 0;
       const emomMaxR = prof.emomMaxReps;
-      const abDaysArr= prof.abDays || [3, 6];
+      const abDaysArr= Array.isArray(prof.abDays) ? prof.abDays : [3, 6];
       const abTargR  = prof.abTargetReps || 15;
       const abVarIdx = prof.abVariation || 0;
       const abWt     = prof.abWeight;
@@ -4318,166 +4991,151 @@
       const abMaxR   = prof.abRepsMax || 20;
       const abInc    = prof.abRepIncrement || 1;
 
-      const DAY_MAP = {1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat',0:'Sun'};
-      const activeDayNames = [1,2,3,4,5,6,0].filter(d=>abDaysArr.includes(d)).map(d=>DAY_MAP[d]);
-      const abDayLabel = activeDayNames.length > 0 ? 'Ab block: '+activeDayNames.join(', ') : 'Ab block: not scheduled on any day';
-      const dayDefs = [{d:1,l:'M'},{d:2,l:'T'},{d:3,l:'W'},{d:4,l:'T'},{d:5,l:'F'},{d:6,l:'S'},{d:0,l:'S'}];
-      const dayBtnsHtml = dayDefs.map(({d,l}) => {
+      const DAY_MAP = { 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat', 0: 'Sun' };
+      const FULL_DAYS = { 1: 'Monday', 2: 'Tuesday', 3: 'Wednesday', 4: 'Thursday', 5: 'Friday', 6: 'Saturday', 0: 'Sunday' };
+      const activeDayNames = [1, 2, 3, 4, 5, 6, 0].filter(d => abDaysArr.includes(d)).map(d => DAY_MAP[d]);
+      const abDayLabel = activeDayNames.length > 0 ? 'Ab block: ' + activeDayNames.join(', ') : 'Ab block: not scheduled on any day';
+      const dayDefs = [{ d: 1, l: 'M' }, { d: 2, l: 'T' }, { d: 3, l: 'W' }, { d: 4, l: 'T' }, { d: 5, l: 'F' }, { d: 6, l: 'S' }, { d: 0, l: 'S' }];
+      const dayBtnsHtml = dayDefs.map(({ d, l }) => {
         const on = abDaysArr.includes(d);
-        return `<button class="btn btn-ghost ab-day-btn" data-day="${d}" style="flex:1;min-width:0;height:40px;padding:0;font-size:13px;font-weight:700;${on?'background:var(--accent);color:#000;border-color:var(--accent);':'background:var(--surface-high);color:var(--muted);'}">${l}</button>`;
+        return `<button type="button" class="ab-day-btn${on ? ' selected' : ''}" data-day="${d}" aria-label="${FULL_DAYS[d]}" aria-pressed="${on ? 'true' : 'false'}">${on ? '<span aria-hidden="true">✓</span>' : ''}<span>${l}</span></button>`;
       }).join('');
 
-      // ─── Section 1: Athlete ───────────────────────────────────────
-      const _sec1AthleteHtml = `
-      <div class="card" data-section="athlete">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Athlete</div>
-        ${_row(escapeHtml(prof.name||'Athlete'),'Name',_editBtn('btn-edit-name','Edit'),true)}
-        ${_row(bw?bw+'kg':'Not set','Bodyweight',_editBtn('btn-edit-bw','Update'),false)}
-      </div>`;
+      // ─── 1. Athlete ───────────────────────────────────────────────
+      const _sec1AthleteHtml = _card('athlete', 'Athlete', summaries.athlete, `
+        ${_row(escapeHtml(prof.name || 'Athlete'), 'Name', _editBtn('btn-edit-name', 'Edit'), true)}
+        ${_row(bw ? bw + 'kg' : 'Not set', 'Bodyweight', _editBtn('btn-edit-bw', 'Update'), false)}
+      `);
 
-      // ─── Section 2: Program Working Weights ────────────────────────
-      const abWtStr = abWt!==undefined&&abWt!==''&&Number(abWt)>0?fmtWeight(Number(abWt))+'kg':'Full stack';
-      const _sec2WeightsHtml = `
-      <div class="card" data-section="weights">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Program Working Weights</div>
-        ${_row('Skill A Pull-ups',fmtWeight(pW)+'kg',_editBtn('btn-edit-pullups','Adjust'),true)}
-        ${_row('Skill A Dips',fmtWeight(dW)+'kg',_editBtn('btn-edit-dips','Adjust'),true)}
-        ${_row('Skill B Pull-ups','Same as Skill A',`<span style="font-size:14px;font-weight:700;color:var(--muted);">${fmtWeight(pW)}kg</span>`,true)}
-        ${_row('Skill B Dips','Same as Skill A',`<span style="font-size:14px;font-weight:700;color:var(--muted);">${fmtWeight(dW)}kg</span>`,true)}
-        ${_row('Hyp B Pull-ups',prof.hbPullupWeight!=null&&prof.hbPullupWeight!==undefined?fmtWeight(prof.hbPullupWeight)+'kg':'Not set',_editBtn('btn-edit-hbpullups','Adjust'),true)}
-        ${_row('EMOM Added Weight',(emomWt>0?fmtWeight(emomWt)+'kg':'BW')+' <span style="font-size:11px;color:#555;">· manual override resets baseline</span>',_stepper('btn-emom-w-minus','emom-w-val',emomWt>0?fmtWeight(emomWt)+'kg':'BW','btn-emom-w-plus','40px'),true)}
-        ${abWStep>0?_row('Ab Added Weight','Cable crunch added load',_stepper('btn-ab-w-minus','ab-w-val',abWtStr,'btn-ab-w-plus','40px'),true):''}
-        ${_row('Swap Hypertrophy Days','Fri: '+(prof.hypertrophySwapped?'Hyp B':'Hyp A')+', Sat: '+(prof.hypertrophySwapped?'Hyp A':'Hyp B'),_editBtn('btn-swap-days','Swap'),false)}
-      </div>`;
+      // ─── 2. Working weights ───────────────────────────────────────
+      const sbPullRow = sbIsChinup
+        ? _row('Skill B Chin-ups', fmtWeight(sbCw) + 'kg · Independent weight', _editBtn('btn-edit-sb-chinups', 'Adjust'), true)
+        : _row('Skill B Pull-ups', 'Same as Skill A', `<span style="font-size:14px;font-weight:700;color:var(--muted);">${fmtWeight(pW)}kg</span>`, true);
+      const _sec2WeightsHtml = _card('weights', 'Working weights', summaries.weights, `
+        ${_row('Skill A Pull-ups', fmtWeight(pW) + 'kg', _editBtn('btn-edit-pullups', 'Adjust'), true)}
+        ${_row('Skill A Dips', fmtWeight(dW) + 'kg', _editBtn('btn-edit-dips', 'Adjust'), true)}
+        ${sbPullRow}
+        ${_row('Skill B Dips', 'Same as Skill A', `<span style="font-size:14px;font-weight:700;color:var(--muted);">${fmtWeight(dW)}kg</span>`, true)}
+        ${_row('Hypertrophy Dips', '50% of Skill A dips · auto', `<span style="font-size:14px;font-weight:700;color:var(--muted);">${fmtWeight(hypW)}kg</span>`, true)}
+        ${_row('Hyp B Pull-ups', prof.hbPullupWeight != null && prof.hbPullupWeight !== undefined ? fmtWeight(prof.hbPullupWeight) + 'kg' : 'Not set', _editBtn('btn-edit-hbpullups', 'Adjust'), false)}
+      `);
 
-      // ─── Section 3: Skill Day Volumes ─────────────────────────────
-      const _sec3VolumesHtml = `
-      <div class="card" data-section="volumes">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Skill Day Volumes</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Skill A: Pull-ups</div>
-            <div style="font-size:12px;color:var(--muted);"><span id="sa-tot-pu">${saPuSets*saPuReps}</span> total reps</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
-            <span>Sets: ${_stepperSm('sa-pu-sets-minus','sa-pu-sets-val',saPuSets,'sa-pu-sets-plus')}</span>
-            <span>Reps: ${_stepperSm('sa-pu-reps-minus','sa-pu-reps-val',saPuReps,'sa-pu-reps-plus')}</span>
-          </div>
+      // ─── 3. Schedule ──────────────────────────────────────────────
+      const _sec3ScheduleHtml = _card('schedule', 'Schedule', summaries.schedule, `
+        ${_row('Swap Hypertrophy Days', 'Fri: ' + (prof.hypertrophySwapped ? 'Hyp B' : 'Hyp A') + ', Sat: ' + (prof.hypertrophySwapped ? 'Hyp A' : 'Hyp B'), _editBtn('btn-swap-days', 'Swap'), true)}
+        <div style="padding:12px 0;">
+          <div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:8px;">Ab days</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">${dayBtnsHtml}</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.45;">${abDayLabel} · respects hypertrophy day swap</div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Skill A: Dips</div>
-            <div style="font-size:12px;color:var(--muted);"><span id="sa-tot-dip">${saDipSets*saDipReps}</span> total reps</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
-            <span>Sets: ${_stepperSm('sa-dip-sets-minus','sa-dip-sets-val',saDipSets,'sa-dip-sets-plus')}</span>
-            <span>Reps: ${_stepperSm('sa-dip-reps-minus','sa-dip-reps-val',saDipReps,'sa-dip-reps-plus')}</span>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Skill B: Pull-ups</div>
-            <div style="font-size:12px;color:var(--muted);"><span id="sb-tot-pu">${sbPuSets*sbPuReps}</span> total reps</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
-            <span>Sets: ${_stepperSm('sb-pu-sets-minus','sb-pu-sets-val',sbPuSets,'sb-pu-sets-plus')}</span>
-            <span>Reps: ${_stepperSm('sb-pu-reps-minus','sb-pu-reps-val',sbPuReps,'sb-pu-reps-plus')}</span>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Skill B: Dips</div>
-            <div style="font-size:12px;color:var(--muted);"><span id="sb-tot-dip">${sbDipSets*sbDipReps}</span> total reps</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
-            <span>Sets: ${_stepperSm('sb-dip-sets-minus','sb-dip-sets-val',sbDipSets,'sb-dip-sets-plus')}</span>
-            <span>Reps: ${_stepperSm('sb-dip-reps-minus','sb-dip-reps-val',sbDipReps,'sb-dip-reps-plus')}</span>
-          </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Hyp B: Pull-ups</div>
-            <div style="font-size:12px;color:var(--muted);"><span id="hb-total-label">${hbPuSets*hbPuReps} reps</span> total</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);">
-            <span>Sets: ${_stepperSm('btn-hb-sets-minus','hb-sets-val',hbPuSets,'btn-hb-sets-plus')}</span>
-            <span>Reps: ${_stepperSm('btn-hb-reps-minus','hb-reps-val',hbPuReps,'btn-hb-reps-plus')}</span>
-          </div>
-        </div>
-      </div>`;
+      `);
 
-      // ─── Section 4: EMOM Pull-ups ─────────────────────────────────
-      const _emomAdvHtml = `
-        ${_row('Baseline duration','Start minutes at current weight',_stepper('btn-emom-base-minus','emom-base-val',emomBase,'btn-emom-base-plus'),true)}
-        ${_row('Rep gain / session','Rep increase before weight step',_stepper('btn-emom-gain-minus','emom-gain-val','+'+Math.round(emomGain*100)+'%','btn-emom-gain-plus'),true)}
-        ${_row('Weight step','Added load on topping out',_stepper('btn-emom-wstep-minus','emom-wstep-val',fmtWeight(emomWstep)+'kg','btn-emom-wstep-plus'),true)}
-        ${_row('Max duration','Hard ceiling on duration',_stepper('btn-emom-maxm-minus','emom-maxm-val',emomMaxM,'btn-emom-maxm-plus'),true)}
-        ${_row('Min duration','Lowest duration after fails',_stepper('btn-emom-minm-minus','emom-minm-val',emomMinM,'btn-emom-minm-plus'),true)}
-        ${_row('Fail streak limit','Incomplete sessions before drop',_stepper('btn-emom-faillim-minus','emom-faillim-val',emomFLim,'btn-emom-faillim-plus'),true)}
-        ${_row('Duration drop on fail','Minutes deducted on limit',_stepper('btn-emom-faildr-minus','emom-faildr-val',emomFDr+'m','btn-emom-faildr-plus'),true)}
-        ${_row('Max strict BW pull-ups','Reference for rate suggestion',_stepper('btn-emom-maxr-minus','emom-maxr-val',emomMaxR!=null?emomMaxR:'—','btn-emom-maxr-plus'),false)}
-        <div style="padding-top:12px;text-align:center;">
-          <button class="btn btn-ghost" id="btn-emom-adv-reset" style="font-size:12px;height:34px;padding:0 14px;color:var(--muted);">Reset to Defaults</button>
-        </div>`;
-
-      const _sec4EmomHtml = `
-      <div class="card" data-section="emom">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">EMOM Pull-ups</div>
-        ${_row('Duration Target','Target minutes for session',_stepper('btn-emom-dur-minus','emom-dur-val',emomDur+'m','btn-emom-dur-plus'),true)}
-        ${_row('Reps Per Minute','Reps completed each minute',_stepper('btn-emom-rpm-minus','emom-rpm-val',emomRpm,'btn-emom-rpm-plus'),true)}
-        <div style="padding:10px 0;border-bottom:1px solid var(--border);">
-          <div style="font-size:13px;color:var(--muted);">Target: <strong id="emom-target-summary" style="color:var(--text);">${emomRpm} reps/min × ${emomDur} min${emomWt>0?' (+'+fmtWeight(emomWt)+'kg)':''} = ${emomRpm*emomDur} reps</strong></div>
-        </div>
-        ${_row('Current Fail Streak',emomFSt+' of '+emomFLim+' incomplete',emomFSt>0?'<button class="btn btn-ghost" id="btn-emom-reset-streak" style="width:auto;height:32px;padding:0 12px;font-size:12px;">Clear</button>':'<span style="font-size:13px;color:var(--muted);">None</span>',false)}
-        ${_advSubsec('emom-adv',_emomAdvHtml)}
-      </div>`;
-
-      // ─── Section 5: Cable Crunch ──────────────────────────────────
-      const _abAdvHtml = `
-        ${_row('Reps min','Reset target upon top-out',_stepper('btn-ab-min-minus','ab-min-val',abMinR,'btn-ab-min-plus'),true)}
-        ${_row('Reps max','Top-out target',_stepper('btn-ab-max-minus','ab-max-val',abMaxR,'btn-ab-max-plus'),true)}
-        ${_row('Rep increment','Reps added per completed session',_stepper('btn-ab-inc-minus','ab-inc-val',abInc,'btn-ab-inc-plus'),true)}
-        ${_row('Sets','Number of working sets',_stepper('btn-ab-sets-minus','ab-sets-val',abSetsN,'btn-ab-sets-plus'),true)}
-        ${_row('Weight step',abWStep>0?'':'Off = use variation ladder',_stepper('btn-ab-wstep-minus','ab-wstep-val',abWStep>0?'+'+fmtWeight(abWStep)+'kg':'Off','btn-ab-wstep-plus','40px'),false)}
-        <div style="padding-top:12px;text-align:center;">
-          <button class="btn btn-ghost" id="btn-ab-adv-reset" style="font-size:12px;height:34px;padding:0 14px;color:var(--muted);">Reset to Defaults</button>
-        </div>`;
-
-      const abLadderWarn = (abVarIdx>=3&&abTargR>=abMaxR&&abWStep<=0)?'<div style="font-size:10px;color:var(--warning);text-align:right;margin-top:2px;">Ladder complete</div>':'';
-      const _sec5AbHtml = `
-      <div class="card" data-section="abs">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Cable Crunch</div>
-        ${_row('Target Reps','Current rep target',_stepper('btn-ab-target-minus','ab-target-val',abTargR,'btn-ab-target-plus'),true)}
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text);">Current Variation</div>
+      // ─── 4. Skill days ────────────────────────────────────────────
+      function _srRow(exTitle, totId, sets, reps, prefix, ariaBase, maxReps = 15, border = true) {
+        return `<div style="padding:12px 0;${border ? 'border-bottom:1px solid var(--border);' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;">${exTitle}</span>
+            <span id="${totId}" style="font-size:13px;font-weight:700;color:var(--muted);line-height:1.4;">${sets * reps} reps</span>
           </div>
-          <div style="text-align:right;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button class="stepper-btn" id="btn-ab-var-minus" style="width:32px;height:32px;">−</button>
-              <span style="font-size:13px;font-weight:700;color:var(--accent);max-width:140px;text-align:center;" id="ab-var-name">${AB_VARIATIONS[abVarIdx]||'Standard Cable Crunch'}</span>
-              <button class="stepper-btn" id="btn-ab-var-plus" style="width:32px;height:32px;">+</button>
+          <div class="settings-sr-grid">
+            <div class="settings-sr-col">
+              <span style="font-size:13px;color:var(--muted);line-height:1.4;">Sets</span>
+              ${_stepperSm(prefix + '-sets-minus', prefix + '-sets-val', sets, prefix + '-sets-plus', 'sets, ' + ariaBase, 1, 10)}
             </div>
-            ${abLadderWarn}
+            <div class="settings-sr-col">
+              <span style="font-size:13px;color:var(--muted);line-height:1.4;">Reps</span>
+              ${_stepperSm(prefix + '-reps-minus', prefix + '-reps-val', reps, prefix + '-reps-plus', 'reps, ' + ariaBase, 1, maxReps)}
+            </div>
+          </div>
+        </div>`;
+      }
+      const _sec4SkillDaysHtml = _card('skillDays', 'Skill days', summaries.skillDays, `
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.04em;color:var(--muted);text-transform:uppercase;padding-top:4px;margin-bottom:4px;line-height:1.4;">Skill A</div>
+        ${_srRow('Pull-ups', 'sa-tot-pu', saPuSets, saPuReps, 'sa-pu', 'Skill A pull-ups', 15, true)}
+        ${_srRow('Dips', 'sa-tot-dip', saDipSets, saDipReps, 'sa-dip', 'Skill A dips', 15, true)}
+
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.04em;color:var(--muted);text-transform:uppercase;padding-top:16px;margin-bottom:8px;line-height:1.4;">Skill B</div>
+        <div style="padding:8px 0 12px;border-bottom:1px solid var(--border);">
+          <div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:8px;">Pulling exercise</div>
+          <div class="seg-ctrl" id="sb-pull-ex-ctrl" role="group" aria-label="Skill B pulling exercise">
+            <button type="button" class="seg-btn${!sbIsChinup ? ' active' : ''}" data-ex="pullup" aria-pressed="${!sbIsChinup ? 'true' : 'false'}">Pull-ups</button>
+            <button type="button" class="seg-btn${sbIsChinup ? ' active' : ''}" data-ex="chinup" aria-pressed="${sbIsChinup ? 'true' : 'false'}">Chin-ups</button>
           </div>
         </div>
-        <div style="padding:10px 0;">
-          <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px;">Training Days</div>
-          <div style="display:flex;gap:6px;justify-content:space-between;margin-bottom:8px;">${dayBtnsHtml}</div>
-          <div style="font-size:11px;color:var(--muted);">${abDayLabel} · respects hypertrophy day swap</div>
-        </div>
-        ${_advSubsec('ab-adv',_abAdvHtml)}
-      </div>`;
+        ${_srRow(sbIsChinup ? 'Chin-ups' : 'Pull-ups', 'sb-tot-pu', sbPuSets, sbPuReps, 'sb-pu', 'Skill B ' + (sbIsChinup ? 'chin-ups' : 'pull-ups'), 15, true)}
+        ${_srRow('Dips', 'sb-tot-dip', sbDipSets, sbDipReps, 'sb-dip', 'Skill B dips', 15, true)}
 
-      // ─── Section 6: Data & App ────────────────────────────────────
-      const _sec6DataHtml = `
-      <div class="card" data-section="data">
-        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Data &amp; App</div>
-        ${_row('Export Data','Save backup JSON to file',_editBtn('btn-export-json','Export'),true)}
-        ${_row('Import Data','Restore data from backup file',_editBtn('btn-import-json','Import'),true)}
-        ${_row('<span style="color:var(--danger);">Clear All Data</span>','Wipe all data and restart onboarding','<button class="btn btn-danger" id="btn-reset-data" style="width:auto;height:32px;padding:0 12px;font-size:12px;">Reset</button>',false)}
-      </div>
-      <div style="text-align:center;padding:12px 0;font-size:12px;color:var(--muted);">
+        <div style="font-size:13px;font-weight:800;letter-spacing:0.04em;color:var(--muted);text-transform:uppercase;padding-top:16px;margin-bottom:4px;line-height:1.4;">Hypertrophy B</div>
+        ${_srRow('Pull-ups', 'hb-total-label', hbPuSets, hbPuReps, 'btn-hb', 'Hypertrophy B pull-ups', 30, false)}
+      `);
+
+      // ─── 5. EMOM pull-ups ─────────────────────────────────────────
+      const _emomAdvHtml = `
+        ${_row('Baseline duration', 'Start minutes at current weight', _stepper('btn-emom-base-minus', 'emom-base-val', emomBase, 'btn-emom-base-plus', '28px', 'baseline duration', 5, 60, emomBase), true)}
+        ${_row('Rep gain / session', 'Rep increase before weight step', _stepper('btn-emom-gain-minus', 'emom-gain-val', '+' + Math.round(emomGain * 100) + '%', 'btn-emom-gain-plus', '44px', 'rep gain per session', 0.05, 1.0, emomGain), true)}
+        ${_row('Weight step', 'Added load on topping out', _stepper('btn-emom-wstep-minus', 'emom-wstep-val', fmtWeight(emomWstep) + 'kg', 'btn-emom-wstep-plus', '44px', 'EMOM weight step', 0.5, 10, emomWstep), true)}
+        ${_row('Max duration', 'Hard ceiling on duration', _stepper('btn-emom-maxm-minus', 'emom-maxm-val', emomMaxM, 'btn-emom-maxm-plus', '28px', 'max duration', emomMinM + 1, 60, emomMaxM), true)}
+        ${_row('Min duration', 'Lowest duration after fails', _stepper('btn-emom-minm-minus', 'emom-minm-val', emomMinM, 'btn-emom-minm-plus', '28px', 'min duration', 1, emomMaxM - 1, emomMinM), true)}
+        ${_row('Fail streak limit', 'Incomplete sessions before drop', _stepper('btn-emom-faillim-minus', 'emom-faillim-val', emomFLim, 'btn-emom-faillim-plus', '28px', 'fail streak limit', 1, 10, emomFLim), true)}
+        ${_row('Duration drop on fail', 'Minutes deducted on limit', _stepper('btn-emom-faildr-minus', 'emom-faildr-val', emomFDr + 'm', 'btn-emom-faildr-plus', '36px', 'duration drop on fail', 1, 15, emomFDr), true)}
+        ${_row('Max strict BW pull-ups', 'Reference for rate suggestion', _stepper('btn-emom-maxr-minus', 'emom-maxr-val', emomMaxR != null ? emomMaxR : '—', 'btn-emom-maxr-plus', '28px', 'max strict bodyweight pull-ups', 1, 50, emomMaxR != null ? emomMaxR : 0), false)}
+        <div style="padding-top:12px;text-align:center;">
+          <button type="button" class="btn btn-ghost" id="btn-emom-adv-reset" style="width:auto;min-height:44px;padding:8px 16px;font-size:13px;line-height:1.4;color:var(--muted);touch-action:manipulation;">Reset section to defaults</button>
+        </div>`;
+
+      const emomDayName = prof.hypertrophySwapped ? 'Saturday' : 'Friday';
+      const emomFailRow = emomFSt > 0
+        ? _row('Fail streak', `${emomFSt} of ${emomFLim} sessions incomplete`, '<button type="button" class="btn btn-ghost" id="btn-emom-reset-streak" style="width:auto;min-width:44px;min-height:44px;height:auto;padding:8px 16px;font-size:13px;line-height:1.4;touch-action:manipulation;">Clear</button>', false)
+        : '';
+      const _sec5EmomHtml = _card('emom', 'EMOM pull-ups', summaries.emom, `
+        <div style="font-size:13px;color:var(--muted);line-height:1.45;padding-bottom:8px;border-bottom:1px solid var(--border);">${emomDayName}, Hypertrophy A</div>
+        ${_row('Reps per minute', 'Reps in each minute', _stepper('btn-emom-rpm-minus', 'emom-rpm-val', emomRpm, 'btn-emom-rpm-plus', '28px', 'reps per minute', 1, 20, emomRpm), true)}
+        ${_row('Minutes per session', 'How long the EMOM runs', _stepper('btn-emom-dur-minus', 'emom-dur-val', emomDur + 'm', 'btn-emom-dur-plus', '36px', 'minutes per session', 5, 60, emomDur), true)}
+        ${_row('Added weight', (emomWt > 0 ? fmtWeight(emomWt) + 'kg' : 'BW') + ' · Manual override resets baseline', _editBtn('btn-edit-emom-weight', 'Adjust'), true)}
+        <div style="padding:12px 0;${emomFSt > 0 ? 'border-bottom:1px solid var(--border);' : ''}">
+          <div style="font-size:14px;color:var(--muted);line-height:1.45;">Target: <strong id="emom-target-summary" style="font-size:16px;font-weight:800;color:var(--accent);">${emomRpm} reps/min × ${emomDur} min${emomWt > 0 ? ' +' + fmtWeight(emomWt) + 'kg' : ''} = ${emomRpm * emomDur} reps</strong></div>
+        </div>
+        ${emomFailRow}
+        ${_advSubsec('emom-adv', _emomAdvHtml)}
+      `);
+
+      // ─── 6. Cable crunch ──────────────────────────────────────────
+      const abWtStr = abWt !== undefined && abWt !== '' && Number(abWt) > 0 ? fmtWeight(Number(abWt)) + 'kg' : 'Full stack';
+      const _abAdvHtml = `
+        ${abWStep > 0 ? _row('Cable weight', abWtStr, _editBtn('btn-edit-ab-weight', 'Adjust'), true) : ''}
+        ${_row('Working sets', 'Number of working sets', _stepper('btn-ab-sets-minus', 'ab-sets-val', abSetsN, 'btn-ab-sets-plus', '28px', 'cable crunch sets', 1, 10, abSetsN), true)}
+        ${_row('Min reps', 'Reset target upon top-out', _stepper('btn-ab-min-minus', 'ab-min-val', abMinR, 'btn-ab-min-plus', '28px', 'cable crunch min reps', 5, abMaxR - 1, abMinR), true)}
+        ${_row('Max reps', 'Top-out target', _stepper('btn-ab-max-minus', 'ab-max-val', abMaxR, 'btn-ab-max-plus', '28px', 'cable crunch max reps', abMinR + 1, 50, abMaxR), true)}
+        ${_row('Rep increment', 'Reps added per completed session', _stepper('btn-ab-inc-minus', 'ab-inc-val', abInc, 'btn-ab-inc-plus', '28px', 'cable crunch rep increment', 1, 5, abInc), true)}
+        ${_row('Add weight at top-out', abWStep > 0 ? fmtWeight(abWStep) + 'kg step at max reps' : 'Off = use variations', _stepper('btn-ab-wstep-minus', 'ab-wstep-val', abWStep > 0 ? '+' + fmtWeight(abWStep) + 'kg' : 'Off', 'btn-ab-wstep-plus', '44px', 'cable crunch weight step', 0, 10, abWStep), false)}
+        <div style="padding-top:12px;text-align:center;">
+          <button type="button" class="btn btn-ghost" id="btn-ab-adv-reset" style="width:auto;min-height:44px;padding:8px 16px;font-size:13px;line-height:1.4;color:var(--muted);touch-action:manipulation;">Reset section to defaults</button>
+        </div>`;
+
+      const abLadderWarn = (abVarIdx >= 3 && abTargR >= abMaxR && abWStep <= 0) ? '<div style="font-size:13px;color:var(--warning);line-height:1.45;margin-top:4px;">Ladder complete — switch exercise or enable weight step</div>' : '';
+      const abVarBtnsHtml = AB_VARIATION_SHORT.map((name, idx) =>
+        `<button type="button" class="seg-btn${abVarIdx === idx ? ' active' : ''}" data-var="${idx}" aria-pressed="${abVarIdx === idx ? 'true' : 'false'}">${name}</button>`
+      ).join('');
+      const _sec6AbHtml = _card('abs', 'Cable crunch', summaries.abs, `
+        ${_row('Target reps', 'Current rep target', _stepper('btn-ab-target-minus', 'ab-target-val', abTargR, 'btn-ab-target-plus', '28px', 'cable crunch target reps', abMinR, abMaxR, abTargR), true)}
+        <div style="padding:12px 0;">
+          <div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:8px;">Variation</div>
+          <div class="seg-ctrl grid-2" id="ab-var-ctrl" role="group" aria-label="Cable crunch variation">${abVarBtnsHtml}</div>
+          <div id="ab-var-desc" style="font-size:13px;color:var(--muted);line-height:1.45;margin-top:8px;">${AB_VARIATIONS[abVarIdx] || 'Standard Cable Crunch'}</div>
+          ${abLadderWarn}
+        </div>
+        ${_advSubsec('ab-adv', _abAdvHtml)}
+      `);
+
+      // ─── 7. Data & app ────────────────────────────────────────────
+      const _sec7DataHtml = _card('data', 'Data & app', '', `
+        ${_row('Export Data', 'Save backup JSON to file', _editBtn('btn-export-json', 'Export'), true)}
+        ${_row('Import Data', 'Restore data from backup file', _editBtn('btn-import-json', 'Import'), false)}
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+          ${_row('<span style="color:var(--danger);">Clear All Data</span>', 'Permanently delete workouts and settings', '<button type="button" class="btn btn-danger" id="btn-reset-data" style="width:auto;min-width:44px;min-height:44px;height:auto;padding:8px 16px;font-size:13px;line-height:1.4;touch-action:manipulation;">Reset</button>', false)}
+        </div>
+      `, false) + `
+      <div style="text-align:center;padding:12px 0;font-size:13px;color:var(--muted);line-height:1.45;">
         Odin v${APP_VERSION} (${BUILD_TIMESTAMP})
       </div>`;
 
@@ -4485,10 +5143,11 @@
     <div style="display:flex;flex-direction:column;gap:16px;">
       ${_sec1AthleteHtml}
       ${_sec2WeightsHtml}
-      ${_sec3VolumesHtml}
-      ${_sec4EmomHtml}
-      ${_sec5AbHtml}
-      ${_sec6DataHtml}
+      ${_sec3ScheduleHtml}
+      ${_sec4SkillDaysHtml}
+      ${_sec5EmomHtml}
+      ${_sec6AbHtml}
+      ${_sec7DataHtml}
     </div>`;
     }
 
@@ -4497,148 +5156,271 @@
       const container = document.getElementById('settings-content');
       if (!data || !container) return;
 
+      const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      const prevFocusId = activeEl && activeEl.id && container.contains && container.contains(activeEl) ? activeEl.id : null;
+
       container.innerHTML = buildSettingsHtml(data);
 
-      // ─── Collapsible toggle handlers ────────────────────────────────
+      // ─── Card collapsible handlers ──────────────────────────────────
+      document.querySelectorAll('.settings-card-hdr').forEach(hdr => {
+        hdr.addEventListener('click', () => {
+          toggleSettingsCard(hdr.dataset.card);
+        });
+      });
+
+      // ─── Advanced tuning toggle handlers ────────────────────────────
       document.querySelectorAll('.settings-adv-toggle').forEach(hdr => {
         hdr.addEventListener('click', () => {
           const sec = hdr.dataset.sec;
           _settingsOpen[sec] = !_settingsOpen[sec];
+          const open = !!_settingsOpen[sec];
+          hdr.setAttribute('aria-expanded', open ? 'true' : 'false');
           const body = document.getElementById('secbody-' + sec);
           const chev = document.getElementById('chev-' + sec);
-          const txt = hdr.querySelector('div:first-child');
-          if (body) body.style.display = _settingsOpen[sec] ? '' : 'none';
-          if (chev) chev.style.transform = _settingsOpen[sec] ? 'rotate(90deg)' : '';
-          if (txt) txt.textContent = _settingsOpen[sec] ? 'Hide advanced tuning' : 'Show advanced tuning';
+          const txt = hdr.querySelector('span:first-child');
+          if (body) body.hidden = !open;
+          if (chev) chev.style.transform = open ? 'rotate(90deg)' : '';
+          if (txt) txt.textContent = open ? 'Hide advanced tuning' : 'Show advanced tuning';
         });
       });
 
       // ─── Profile / Weight / Schedule buttons ────────────────────────
       document.getElementById('btn-edit-name')?.addEventListener('click', () => {
         document.getElementById('mname-input').value = data.profile.name || '';
-        showModal('modal-name-adjust');
+        showModal('modal-name-adjust', 'mname-input');
       });
       document.getElementById('btn-edit-bw')?.addEventListener('click', () => openBodyweightModal());
       document.getElementById('btn-edit-pullups')?.addEventListener('click', () => openWeightModal('pullups'));
       document.getElementById('btn-edit-dips')?.addEventListener('click', () => openWeightModal('dips'));
+      document.getElementById('btn-edit-sb-chinups')?.addEventListener('click', () => openWeightModal('sb_chinup'));
       document.getElementById('btn-edit-hbpullups')?.addEventListener('click', () => openWeightModal('hb_pullups'));
+      document.getElementById('btn-edit-emom-weight')?.addEventListener('click', () => openWeightModal('emom'));
+      document.getElementById('btn-edit-ab-weight')?.addEventListener('click', () => openWeightModal('ab'));
       document.getElementById('btn-swap-days')?.addEventListener('click', () => {
-        const d = loadData(); d.profile.hypertrophySwapped = !d.profile.hypertrophySwapped;
-        saveData(d); renderSettingsScreen(); renderTodayScreen();
+        const d = loadData();
+        d.profile.hypertrophySwapped = !d.profile.hypertrophySwapped;
+        saveData(d);
+        renderSettingsScreen();
+        renderTodayScreen();
+        const msg = getSwapToastMessage(d.profile.hypertrophySwapped);
+        showSettingsToast(msg);
+        announceSettingsChange(msg);
       });
       document.getElementById('btn-export-json')?.addEventListener('click', doExport);
       document.getElementById('btn-import-json')?.addEventListener('click', () => {
         document.getElementById('import-file-input').click();
       });
-      document.getElementById('btn-reset-data')?.addEventListener('click', () => showModal('modal-reset1'));
+      document.getElementById('btn-reset-data')?.addEventListener('click', () => {
+        const d = loadData();
+        const bodyEl = document.getElementById('mr1-body');
+        if (bodyEl) bodyEl.textContent = getResetConfirmMessage(d);
+        showModal('modal-reset1', 'mr1-cancel');
+      });
+
+      // ─── Skill B Pulling Exercise Switcher ──────────────────────────
+      document.querySelectorAll('#sb-pull-ex-ctrl .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ex = btn.dataset.ex;
+          const d = loadData();
+          if (ex === 'chinup') {
+            if (d.profile.skillBPullExercise === 'chinup') return;
+            if (d.profile.skillBChinupWeight === null || d.profile.skillBChinupWeight === undefined) {
+              const inp = document.getElementById('mcu-input');
+              const defaultW = roundTo125(d.exercises.pullups?.currentWeight || 0);
+              if (inp) inp.value = fmtWeight(defaultW);
+              showModal('modal-chinup-weight-prompt', 'mcu-input');
+              return;
+            }
+            d.profile.skillBPullExercise = 'chinup';
+            saveData(d);
+            renderSettingsScreen();
+            renderTodayScreen();
+            announceSettingsChange('Skill B pulling exercise set to Chin-ups');
+          } else {
+            if (d.profile.skillBPullExercise !== 'chinup') return;
+            d.profile.skillBPullExercise = 'pullup';
+            saveData(d);
+            renderSettingsScreen();
+            renderTodayScreen();
+            announceSettingsChange('Skill B pulling exercise set to Pull-ups');
+          }
+        });
+      });
 
       // ─── Sets & Reps steppers ───────────────────────────────────────
       (function bindSetsRepsSteppers() {
-        function bindGroup(prefix, puSK, puRK, dipSK, dipRK) {
-          let pus = data.profile[puSK]||3, pur = data.profile[puRK]||6;
-          let ds  = data.profile[dipSK]||3, dr  = data.profile[dipRK]||6;
+        function updSummary() {
+          const dNow = loadData();
+          const sum = getSettingsSummaries(dNow);
+          const sumEl = document.querySelector('.settings-card-hdr[data-card="skillDays"] .settings-card-summary');
+          if (sumEl && sum.skillDays) sumEl.textContent = sum.skillDays;
+        }
+        function bindGroup(prefix, puSK, puRK, dipSK, dipRK, puLabel, dipLabel) {
+          let pus = data.profile[puSK] || 3, pur = data.profile[puRK] || 6;
+          let ds = data.profile[dipSK] || 3, dr = data.profile[dipRK] || 6;
           function save2() {
             const d2 = loadData();
-            d2.profile[puSK]=pus; d2.profile[puRK]=pur;
-            d2.profile[dipSK]=ds; d2.profile[dipRK]=dr;
+            d2.profile[puSK] = pus; d2.profile[puRK] = pur;
+            d2.profile[dipSK] = ds; d2.profile[dipRK] = dr;
             saveData(d2);
+            updSummary();
           }
           function updTot() {
-            const pe=document.getElementById(prefix+'-tot-pu');   if(pe) pe.textContent=(pus*pur)+' reps';
-            const de=document.getElementById(prefix+'-tot-dip');  if(de) de.textContent=(ds*dr)+' reps';
+            const pe = document.getElementById(prefix + '-tot-pu'); if (pe) pe.textContent = (pus * pur) + ' reps';
+            const de = document.getElementById(prefix + '-tot-dip'); if (de) de.textContent = (ds * dr) + ' reps';
           }
-          function bind4(id, getV, setV, min, max) {
-            document.getElementById(id+'-minus')?.addEventListener('click',()=>{if(getV()>min){setV(getV()-1);const e=document.getElementById(id+'-val');if(e)e.textContent=getV();updTot();save2();}});
-            document.getElementById(id+'-plus')?.addEventListener('click', ()=>{if(getV()<max){setV(getV()+1);const e=document.getElementById(id+'-val');if(e)e.textContent=getV();updTot();save2();}});
+          function bind4(id, getV, setV, min, max, ariaDesc) {
+            const mId = id + '-minus', pId = id + '-plus';
+            document.getElementById(mId)?.addEventListener('click', () => {
+              if (getV() > min) {
+                setV(getV() - 1);
+                const e = document.getElementById(id + '-val');
+                if (e) e.textContent = getV();
+                updTot(); save2(); syncStepperState(mId, pId, getV(), min, max);
+                announceSettingsChange(`${ariaDesc}: ${getV()}`);
+              }
+            });
+            document.getElementById(pId)?.addEventListener('click', () => {
+              if (getV() < max) {
+                setV(getV() + 1);
+                const e = document.getElementById(id + '-val');
+                if (e) e.textContent = getV();
+                updTot(); save2(); syncStepperState(mId, pId, getV(), min, max);
+                announceSettingsChange(`${ariaDesc}: ${getV()}`);
+              }
+            });
           }
-          bind4(prefix+'-pu-sets',  ()=>pus, v=>{pus=v;}, 1, 10);
-          bind4(prefix+'-pu-reps',  ()=>pur, v=>{pur=v;}, 1, 15);
-          bind4(prefix+'-dip-sets', ()=>ds,  v=>{ds=v;},  1, 10);
-          bind4(prefix+'-dip-reps', ()=>dr,  v=>{dr=v;},  1, 15);
+          bind4(prefix + '-pu-sets', () => pus, v => { pus = v; }, 1, 10, `${puLabel} sets`);
+          bind4(prefix + '-pu-reps', () => pur, v => { pur = v; }, 1, 15, `${puLabel} reps`);
+          bind4(prefix + '-dip-sets', () => ds, v => { ds = v; }, 1, 10, `${dipLabel} sets`);
+          bind4(prefix + '-dip-reps', () => dr, v => { dr = v; }, 1, 15, `${dipLabel} reps`);
         }
-        bindGroup('sa','skillAPullupSets','skillAPullupReps','skillADipSets','skillADipReps');
-        bindGroup('sb','skillBPullupSets','skillBPullupReps','skillBDipSets','skillBDipReps');
+        bindGroup('sa', 'skillAPullupSets', 'skillAPullupReps', 'skillADipSets', 'skillADipReps', 'Skill A pull-ups', 'Skill A dips');
+        const sbPuLbl = data.profile.skillBPullExercise === 'chinup' ? 'Skill B chin-ups' : 'Skill B pull-ups';
+        bindGroup('sb', 'skillBPullupSets', 'skillBPullupReps', 'skillBDipSets', 'skillBDipReps', sbPuLbl, 'Skill B dips');
 
         // HB pull-ups
-        let hbs = data.profile.hbPullupSets||3, hbr = data.profile.hbPullupReps||12;
-        function saveHb() { const d2=loadData(); d2.profile.hbPullupSets=hbs; d2.profile.hbPullupReps=hbr; saveData(d2); }
-        function updHb() { const e=document.getElementById('hb-total-label'); if(e) e.textContent=(hbs*hbr)+' reps'; }
-        document.getElementById('btn-hb-sets-minus')?.addEventListener('click',()=>{if(hbs>1){hbs--;const e=document.getElementById('hb-sets-val');if(e)e.textContent=hbs;updHb();saveHb();}});
-        document.getElementById('btn-hb-sets-plus')?.addEventListener('click', ()=>{if(hbs<10){hbs++;const e=document.getElementById('hb-sets-val');if(e)e.textContent=hbs;updHb();saveHb();}});
-        document.getElementById('btn-hb-reps-minus')?.addEventListener('click',()=>{if(hbr>1){hbr--;const e=document.getElementById('hb-reps-val');if(e)e.textContent=hbr;updHb();saveHb();}});
-        document.getElementById('btn-hb-reps-plus')?.addEventListener('click', ()=>{if(hbr<30){hbr++;const e=document.getElementById('hb-reps-val');if(e)e.textContent=hbr;updHb();saveHb();}});
+        let hbs = data.profile.hbPullupSets || 3, hbr = data.profile.hbPullupReps || 12;
+        function saveHb() { const d2 = loadData(); d2.profile.hbPullupSets = hbs; d2.profile.hbPullupReps = hbr; saveData(d2); }
+        function updHb() { const e = document.getElementById('hb-total-label'); if (e) e.textContent = (hbs * hbr) + ' reps'; }
+        document.getElementById('btn-hb-sets-minus')?.addEventListener('click', () => {
+          if (hbs > 1) {
+            hbs--; const e = document.getElementById('btn-hb-sets-val'); if (e) e.textContent = hbs;
+            updHb(); saveHb(); syncStepperState('btn-hb-sets-minus', 'btn-hb-sets-plus', hbs, 1, 10);
+            announceSettingsChange(`Hypertrophy B pull-ups sets: ${hbs}`);
+          }
+        });
+        document.getElementById('btn-hb-sets-plus')?.addEventListener('click', () => {
+          if (hbs < 10) {
+            hbs++; const e = document.getElementById('btn-hb-sets-val'); if (e) e.textContent = hbs;
+            updHb(); saveHb(); syncStepperState('btn-hb-sets-minus', 'btn-hb-sets-plus', hbs, 1, 10);
+            announceSettingsChange(`Hypertrophy B pull-ups sets: ${hbs}`);
+          }
+        });
+        document.getElementById('btn-hb-reps-minus')?.addEventListener('click', () => {
+          if (hbr > 1) {
+            hbr--; const e = document.getElementById('btn-hb-reps-val'); if (e) e.textContent = hbr;
+            updHb(); saveHb(); syncStepperState('btn-hb-reps-minus', 'btn-hb-reps-plus', hbr, 1, 30);
+            announceSettingsChange(`Hypertrophy B pull-ups reps: ${hbr}`);
+          }
+        });
+        document.getElementById('btn-hb-reps-plus')?.addEventListener('click', () => {
+          if (hbr < 30) {
+            hbr++; const e = document.getElementById('btn-hb-reps-val'); if (e) e.textContent = hbr;
+            updHb(); saveHb(); syncStepperState('btn-hb-reps-minus', 'btn-hb-reps-plus', hbr, 1, 30);
+            announceSettingsChange(`Hypertrophy B pull-ups reps: ${hbr}`);
+          }
+        });
       })();
 
       // ─── EMOM Steppers ──────────────────────────────────────────────
       (function bindEmomSteppers() {
-        document.getElementById('btn-emom-rpm-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomRepsPerMin||5;if(cur>1){overrideEmomRate(d.profile,cur-1);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-rpm-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomRepsPerMin||5;if(cur<20){overrideEmomRate(d.profile,cur+1);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-dur-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomDurationMins||16;if(cur>5){overrideEmomMinutes(d.profile,cur-1);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-dur-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomDurationMins||16;if(cur<60){overrideEmomMinutes(d.profile,cur+1);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-w-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomWeight||0;if(cur>0){overrideEmomWeight(d.profile,Math.max(0,roundTo125(cur-2.5)));saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-w-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomWeight||0;if(cur<100){overrideEmomWeight(d.profile,roundTo125(cur+2.5));saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-base-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomBaselineMinutes||15;if(cur>5){d.profile.emomBaselineMinutes=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-base-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomBaselineMinutes||15;if(cur<60){d.profile.emomBaselineMinutes=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-gain-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomRepGain!==undefined?d.profile.emomRepGain:0.2;if(cur>0.05){d.profile.emomRepGain=Math.round((cur-0.05)*100)/100;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-gain-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomRepGain!==undefined?d.profile.emomRepGain:0.2;if(cur<1.0){d.profile.emomRepGain=Math.round((cur+0.05)*100)/100;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-wstep-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomWeightStep!==undefined?d.profile.emomWeightStep:2.5;if(cur>0.5){d.profile.emomWeightStep=roundTo125(cur-1.25);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-wstep-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomWeightStep!==undefined?d.profile.emomWeightStep:2.5;if(cur<10){d.profile.emomWeightStep=roundTo125(cur+1.25);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-maxm-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomMaxMinutes||20,minM=d.profile.emomMinMinutes||5;if(cur>minM+1){d.profile.emomMaxMinutes=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-maxm-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomMaxMinutes||20;if(cur<60){d.profile.emomMaxMinutes=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-minm-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomMinMinutes||5;if(cur>1){d.profile.emomMinMinutes=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-minm-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomMinMinutes||5,maxM=d.profile.emomMaxMinutes||20;if(cur<maxM-1){d.profile.emomMinMinutes=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-faillim-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomFailStreakLimit!==undefined?d.profile.emomFailStreakLimit:2;if(cur>1){d.profile.emomFailStreakLimit=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-faillim-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomFailStreakLimit!==undefined?d.profile.emomFailStreakLimit:2;if(cur<10){d.profile.emomFailStreakLimit=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-faildr-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomFailDrop!==undefined?d.profile.emomFailDrop:2;if(cur>1){d.profile.emomFailDrop=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-faildr-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomFailDrop!==undefined?d.profile.emomFailDrop:2;if(cur<15){d.profile.emomFailDrop=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-reset-streak')?.addEventListener('click',()=>{const d=loadData();d.profile.emomFailStreak=0;saveData(d);renderSettingsScreen();});
-        document.getElementById('btn-emom-maxr-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.emomMaxReps||10;if(cur>1){d.profile.emomMaxReps=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-emom-maxr-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.emomMaxReps!==undefined?d.profile.emomMaxReps:9;d.profile.emomMaxReps=cur+1;saveData(d);renderSettingsScreen();});
-        document.getElementById('btn-emom-adv-reset')?.addEventListener('click',()=>{
-          if(!confirm('Reset EMOM advanced settings to defaults? (Baseline, Rep gain, Weight step, Max/min duration, Fail limits)\nThis will NOT change your current target, working weight or fail streak.'))return;
-          const d=loadData();
-          d.profile.emomBaselineMinutes=10;d.profile.emomRepGain=0.2;d.profile.emomWeightStep=2.5;
-          d.profile.emomMaxMinutes=20;d.profile.emomMinMinutes=5;d.profile.emomFailStreakLimit=2;
-          d.profile.emomFailDrop=2;d.profile.emomMaxReps=null;
-          saveData(d);renderSettingsScreen();
+        document.getElementById('btn-emom-rpm-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomRepsPerMin || 5; if (cur > 1) { overrideEmomRate(d.profile, cur - 1); saveData(d); renderSettingsScreen(); announceSettingsChange(`Reps per minute: ${cur - 1}`); } });
+        document.getElementById('btn-emom-rpm-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomRepsPerMin || 5; if (cur < 20) { overrideEmomRate(d.profile, cur + 1); saveData(d); renderSettingsScreen(); announceSettingsChange(`Reps per minute: ${cur + 1}`); } });
+        document.getElementById('btn-emom-dur-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomDurationMins || 16; if (cur > 5) { overrideEmomMinutes(d.profile, cur - 1); saveData(d); renderSettingsScreen(); announceSettingsChange(`Minutes per session: ${cur - 1}`); } });
+        document.getElementById('btn-emom-dur-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomDurationMins || 16; if (cur < 60) { overrideEmomMinutes(d.profile, cur + 1); saveData(d); renderSettingsScreen(); announceSettingsChange(`Minutes per session: ${cur + 1}`); } });
+        document.getElementById('btn-emom-base-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomBaselineMinutes || 15; if (cur > 5) { d.profile.emomBaselineMinutes = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Baseline duration: ${cur - 1}`); } });
+        document.getElementById('btn-emom-base-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomBaselineMinutes || 15; if (cur < 60) { d.profile.emomBaselineMinutes = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Baseline duration: ${cur + 1}`); } });
+        document.getElementById('btn-emom-gain-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomRepGain !== undefined ? d.profile.emomRepGain : 0.2; if (cur > 0.05) { d.profile.emomRepGain = Math.round((cur - 0.05) * 100) / 100; saveData(d); renderSettingsScreen(); announceSettingsChange(`Rep gain: ${Math.round(d.profile.emomRepGain * 100)}%`); } });
+        document.getElementById('btn-emom-gain-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomRepGain !== undefined ? d.profile.emomRepGain : 0.2; if (cur < 1.0) { d.profile.emomRepGain = Math.round((cur + 0.05) * 100) / 100; saveData(d); renderSettingsScreen(); announceSettingsChange(`Rep gain: ${Math.round(d.profile.emomRepGain * 100)}%`); } });
+        document.getElementById('btn-emom-wstep-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomWeightStep !== undefined ? d.profile.emomWeightStep : 2.5; if (cur > 0.5) { d.profile.emomWeightStep = roundTo125(cur - 1.25); saveData(d); renderSettingsScreen(); announceSettingsChange(`EMOM weight step: ${fmtWeight(d.profile.emomWeightStep)}kg`); } });
+        document.getElementById('btn-emom-wstep-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomWeightStep !== undefined ? d.profile.emomWeightStep : 2.5; if (cur < 10) { d.profile.emomWeightStep = roundTo125(cur + 1.25); saveData(d); renderSettingsScreen(); announceSettingsChange(`EMOM weight step: ${fmtWeight(d.profile.emomWeightStep)}kg`); } });
+        document.getElementById('btn-emom-maxm-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMaxMinutes || 20, minM = d.profile.emomMinMinutes || 5; if (cur > minM + 1) { d.profile.emomMaxMinutes = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Max duration: ${cur - 1}`); } });
+        document.getElementById('btn-emom-maxm-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMaxMinutes || 20; if (cur < 60) { d.profile.emomMaxMinutes = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Max duration: ${cur + 1}`); } });
+        document.getElementById('btn-emom-minm-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMinMinutes || 5; if (cur > 1) { d.profile.emomMinMinutes = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Min duration: ${cur - 1}`); } });
+        document.getElementById('btn-emom-minm-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMinMinutes || 5, maxM = d.profile.emomMaxMinutes || 20; if (cur < maxM - 1) { d.profile.emomMinMinutes = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Min duration: ${cur + 1}`); } });
+        document.getElementById('btn-emom-faillim-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomFailStreakLimit !== undefined ? d.profile.emomFailStreakLimit : 2; if (cur > 1) { d.profile.emomFailStreakLimit = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Fail streak limit: ${cur - 1}`); } });
+        document.getElementById('btn-emom-faillim-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomFailStreakLimit !== undefined ? d.profile.emomFailStreakLimit : 2; if (cur < 10) { d.profile.emomFailStreakLimit = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Fail streak limit: ${cur + 1}`); } });
+        document.getElementById('btn-emom-faildr-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomFailDrop !== undefined ? d.profile.emomFailDrop : 2; if (cur > 1) { d.profile.emomFailDrop = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Duration drop on fail: ${cur - 1}`); } });
+        document.getElementById('btn-emom-faildr-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomFailDrop !== undefined ? d.profile.emomFailDrop : 2; if (cur < 15) { d.profile.emomFailDrop = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Duration drop on fail: ${cur + 1}`); } });
+        document.getElementById('btn-emom-reset-streak')?.addEventListener('click', () => {
+          const d = loadData();
+          d.profile.emomFailStreak = 0;
+          saveData(d);
+          renderSettingsScreen();
+          const msg = getClearStreakToastMessage();
+          showSettingsToast(msg);
+          announceSettingsChange(msg);
+        });
+        document.getElementById('btn-emom-maxr-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMaxReps; if (cur && cur > 1) { d.profile.emomMaxReps = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Max strict pull-ups: ${cur - 1}`); } });
+        document.getElementById('btn-emom-maxr-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.emomMaxReps !== undefined && d.profile.emomMaxReps !== null ? d.profile.emomMaxReps : 9; if (cur < 50) { d.profile.emomMaxReps = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Max strict pull-ups: ${cur + 1}`); } });
+        document.getElementById('btn-emom-adv-reset')?.addEventListener('click', () => {
+          if (!confirm('Reset EMOM advanced settings to defaults? (Baseline, Rep gain, Weight step, Max/min duration, Fail limits)\nThis will NOT change your current target, working weight or fail streak.')) return;
+          const d = loadData();
+          d.profile.emomBaselineMinutes = 10; d.profile.emomRepGain = 0.2; d.profile.emomWeightStep = 2.5;
+          d.profile.emomMaxMinutes = 20; d.profile.emomMinMinutes = 5; d.profile.emomFailStreakLimit = 2;
+          d.profile.emomFailDrop = 2; d.profile.emomMaxReps = null;
+          saveData(d); renderSettingsScreen(); announceSettingsChange('EMOM advanced settings reset to defaults');
         });
       })();
 
-      // ─── Ab Work Steppers & Day Toggles ────────────────────────────
+      // ─── Ab Work Steppers, Variation Picker & Day Toggles ───────────
       (function bindAbSteppers() {
-        document.querySelectorAll('.ab-day-btn').forEach(btn=>{
-          btn.addEventListener('click',()=>{
-            const dn=parseInt(btn.dataset.day,10),d=loadData();
-            if(!Array.isArray(d.profile.abDays))d.profile.abDays=[3,6];
-            if(d.profile.abDays.includes(dn))d.profile.abDays=d.profile.abDays.filter(x=>x!==dn);
+        document.querySelectorAll('.ab-day-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const dn = parseInt(btn.dataset.day, 10), d = loadData();
+            if (!Array.isArray(d.profile.abDays)) d.profile.abDays = [3, 6];
+            if (d.profile.abDays.includes(dn)) d.profile.abDays = d.profile.abDays.filter(x => x !== dn);
             else d.profile.abDays.push(dn);
-            saveData(d);renderSettingsScreen();renderTodayScreen();
+            saveData(d); renderSettingsScreen(); renderTodayScreen();
+            announceSettingsChange(`${btn.getAttribute('aria-label') || 'Day'} ab work ${d.profile.abDays.includes(dn) ? 'enabled' : 'disabled'}`);
           });
         });
-        document.getElementById('btn-ab-target-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abTargetReps||15,minR=d.profile.abRepsMin||12;if(cur>minR){d.profile.abTargetReps=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-target-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abTargetReps||15,maxR=d.profile.abRepsMax||20;if(cur<maxR){d.profile.abTargetReps=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-sets-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abSets||3;if(cur>1){d.profile.abSets=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-sets-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abSets||3;if(cur<10){d.profile.abSets=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-var-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abVariation||0;if(cur>0){d.profile.abVariation=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-var-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abVariation||0;if(cur<3){d.profile.abVariation=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-w-minus')?.addEventListener('click',()=>{const d=loadData();let cur=Number(d.profile.abWeight)||0;cur=Math.max(0,cur-2.5);d.profile.abWeight=cur>0?cur:'';saveData(d);renderSettingsScreen();});
-        document.getElementById('btn-ab-w-plus')?.addEventListener('click', ()=>{const d=loadData();let cur=Number(d.profile.abWeight)||0;cur+=2.5;d.profile.abWeight=cur;saveData(d);renderSettingsScreen();});
-        document.getElementById('btn-ab-wstep-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abWeightStep||0;if(cur>0){d.profile.abWeightStep=Math.max(0,roundTo125(cur-1.25));saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-wstep-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abWeightStep||0;if(cur<10){d.profile.abWeightStep=roundTo125(cur+1.25);saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-min-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abRepsMin||12;if(cur>5){d.profile.abRepsMin=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-min-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abRepsMin||12,maxR=d.profile.abRepsMax||20;if(cur<maxR-1){d.profile.abRepsMin=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-max-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abRepsMax||20,minR=d.profile.abRepsMin||12;if(cur>minR+1){d.profile.abRepsMax=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-max-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abRepsMax||20;if(cur<50){d.profile.abRepsMax=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-inc-minus')?.addEventListener('click',()=>{const d=loadData(),cur=d.profile.abRepIncrement||1;if(cur>1){d.profile.abRepIncrement=cur-1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-inc-plus')?.addEventListener('click', ()=>{const d=loadData(),cur=d.profile.abRepIncrement||1;if(cur<5){d.profile.abRepIncrement=cur+1;saveData(d);renderSettingsScreen();}});
-        document.getElementById('btn-ab-adv-reset')?.addEventListener('click',()=>{
-          if(!confirm('Reset Ab Advanced settings to defaults? (Working sets, min/max reps, rep increment, weight step)\nThis will NOT change your current target reps, variation or cable weight.'))return;
-          const d=loadData();
-          d.profile.abSets=3;d.profile.abRepsMin=12;d.profile.abRepsMax=20;
-          d.profile.abRepIncrement=1;d.profile.abWeightStep=0;
-          saveData(d);renderSettingsScreen();
+        document.querySelectorAll('#ab-var-ctrl .seg-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.var, 10);
+            if (isNaN(idx) || idx < 0 || idx > 3) return;
+            const d = loadData();
+            d.profile.abVariation = idx;
+            saveData(d); renderSettingsScreen();
+            announceSettingsChange(`Cable crunch variation: ${AB_VARIATION_SHORT[idx] || 'Standard'}`);
+          });
+        });
+        document.getElementById('btn-ab-target-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abTargetReps || 15, minR = d.profile.abRepsMin || 12; if (cur > minR) { d.profile.abTargetReps = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch target reps: ${cur - 1}`); } });
+        document.getElementById('btn-ab-target-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abTargetReps || 15, maxR = d.profile.abRepsMax || 20; if (cur < maxR) { d.profile.abTargetReps = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch target reps: ${cur + 1}`); } });
+        document.getElementById('btn-ab-sets-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abSets || 3; if (cur > 1) { d.profile.abSets = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch sets: ${cur - 1}`); } });
+        document.getElementById('btn-ab-sets-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abSets || 3; if (cur < 10) { d.profile.abSets = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch sets: ${cur + 1}`); } });
+        document.getElementById('btn-ab-wstep-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abWeightStep || 0; if (cur > 0) { d.profile.abWeightStep = Math.max(0, roundTo125(cur - 1.25)); saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch weight step: ${d.profile.abWeightStep > 0 ? fmtWeight(d.profile.abWeightStep) + 'kg' : 'Off'}`); } });
+        document.getElementById('btn-ab-wstep-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abWeightStep || 0; if (cur < 10) { d.profile.abWeightStep = roundTo125(cur + 1.25); saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch weight step: ${fmtWeight(d.profile.abWeightStep)}kg`); } });
+        document.getElementById('btn-ab-min-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepsMin || 12; if (cur > 5) { d.profile.abRepsMin = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch min reps: ${cur - 1}`); } });
+        document.getElementById('btn-ab-min-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepsMin || 12, maxR = d.profile.abRepsMax || 20; if (cur < maxR - 1) { d.profile.abRepsMin = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch min reps: ${cur + 1}`); } });
+        document.getElementById('btn-ab-max-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepsMax || 20, minR = d.profile.abRepsMin || 12; if (cur > minR + 1) { d.profile.abRepsMax = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch max reps: ${cur - 1}`); } });
+        document.getElementById('btn-ab-max-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepsMax || 20; if (cur < 50) { d.profile.abRepsMax = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch max reps: ${cur + 1}`); } });
+        document.getElementById('btn-ab-inc-minus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepIncrement || 1; if (cur > 1) { d.profile.abRepIncrement = cur - 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch rep increment: ${cur - 1}`); } });
+        document.getElementById('btn-ab-inc-plus')?.addEventListener('click', () => { const d = loadData(), cur = d.profile.abRepIncrement || 1; if (cur < 5) { d.profile.abRepIncrement = cur + 1; saveData(d); renderSettingsScreen(); announceSettingsChange(`Cable crunch rep increment: ${cur + 1}`); } });
+        document.getElementById('btn-ab-adv-reset')?.addEventListener('click', () => {
+          if (!confirm('Reset Ab Advanced settings to defaults? (Working sets, min/max reps, rep increment, weight step)\nThis will NOT change your current target reps, variation or cable weight.')) return;
+          const d = loadData();
+          d.profile.abSets = 3; d.profile.abRepsMin = 12; d.profile.abRepsMax = 20;
+          d.profile.abRepIncrement = 1; d.profile.abWeightStep = 0;
+          saveData(d); renderSettingsScreen(); announceSettingsChange('Ab advanced settings reset to defaults');
         });
       })();
+
+      if (prevFocusId) {
+        const nextFocus = document.getElementById(prevFocusId);
+        if (nextFocus && !nextFocus.disabled && typeof nextFocus.focus === 'function') nextFocus.focus();
+      }
     }
 
     function openWeightModal(exId) {
@@ -4651,9 +5433,18 @@
       } else if (exId === 'dips') {
         w = data.exercises.dips?.currentWeight || 0;
         title = 'Adjust Weight — Skill A Dips';
+      } else if (exId === 'sb_chinup') {
+        w = data.profile.skillBChinupWeight !== null && data.profile.skillBChinupWeight !== undefined ? data.profile.skillBChinupWeight : 0;
+        title = 'Adjust Weight — Skill B Chin-ups';
       } else if (exId === 'hb_pullups') {
         w = data.profile.hbPullupWeight !== null && data.profile.hbPullupWeight !== undefined ? data.profile.hbPullupWeight : 0;
         title = 'Adjust Weight — Hyp B Pull-ups';
+      } else if (exId === 'emom') {
+        w = data.profile.emomWeight || 0;
+        title = 'Adjust Weight — EMOM Pull-ups';
+      } else if (exId === 'ab') {
+        w = parseWeight(data.profile.abWeight) || 0;
+        title = 'Adjust Weight — Cable Crunch';
       }
       document.getElementById('mwa-title').textContent = title;
       document.getElementById('mwa-current').textContent = `${w}kg`;
@@ -4661,10 +5452,17 @@
       document.getElementById('mwa-save').onclick = () => {
         const nw = parseWeight(document.getElementById('mwa-input').value);
         if (!isNaN(nw) && nw >= 0) {
+          const rounded = roundTo125(nw);
           if (exId === 'hb_pullups') {
-            data.profile.hbPullupWeight = roundTo125(nw);
+            data.profile.hbPullupWeight = rounded;
+          } else if (exId === 'sb_chinup') {
+            data.profile.skillBChinupWeight = rounded;
+          } else if (exId === 'emom') {
+            overrideEmomWeight(data.profile, rounded);
+          } else if (exId === 'ab') {
+            data.profile.abWeight = rounded > 0 ? rounded : '';
           } else {
-            data.exercises[exId].currentWeight = roundTo125(nw);
+            data.exercises[exId].currentWeight = rounded;
           }
           saveData(data);
           hideModal('modal-weight-adjust');
@@ -4672,7 +5470,7 @@
           renderTodayScreen();
         }
       };
-      showModal('modal-weight-adjust');
+      showModal('modal-weight-adjust', 'mwa-input');
     }
 
     function openBodyweightModal() {
@@ -4748,12 +5546,39 @@
     });
 
     document.getElementById('mr1-cancel')?.addEventListener('click', () => hideModal('modal-reset1'));
+    document.getElementById('mr1-export')?.addEventListener('click', () => doExport());
     document.getElementById('mr1-next')?.addEventListener('click', () => {
-      hideModal('modal-reset1');
-      showModal('modal-reset2');
+      showModal('modal-reset2', 'mr2-cancel');
+      hideModal('modal-reset1', { restoreFocus: false });
     });
 
     document.getElementById('mr2-cancel')?.addEventListener('click', () => hideModal('modal-reset2'));
+
+    document.getElementById('mcu-cancel')?.addEventListener('click', () => {
+      hideModal('modal-chinup-weight-prompt');
+    });
+    document.getElementById('mcu-confirm')?.addEventListener('click', () => {
+      const inp = document.getElementById('mcu-input');
+      const val = parseWeight(inp?.value);
+      if (!inp || inp.value.trim() === '' || isNaN(val) || val < 0) {
+        inp?.focus();
+        return;
+      }
+      const d = loadData();
+      d.profile.skillBChinupWeight = roundTo125(val);
+      d.profile.skillBPullExercise = 'chinup';
+      d.profile.skillBChinupFirstSessionNote = true;
+      saveData(d);
+      hideModal('modal-chinup-weight-prompt');
+      renderSettingsScreen();
+      renderTodayScreen();
+      announceSettingsChange(`Skill B chin-ups enabled at ${fmtWeight(d.profile.skillBChinupWeight)}kg`);
+    });
+    document.getElementById('mcu-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('mcu-confirm')?.click();
+      }
+    });
     document.getElementById('mr2-confirm')?.addEventListener('click', () => {
       localStorage.removeItem(STORAGE_KEY);
       clearPersistedSS();
@@ -5146,20 +5971,181 @@
       check('SK7: Skill B custom dip reps', sk7movs[1].targetReps, 2);
 
       // ─── SETTINGS UI TESTS ─────────────────────────────────────────
-      // ST1: Settings UI renders all 6 sections in order
-      const testSettingsHtml = buildSettingsHtml({
-        profile: { name: 'Test Athlete', bodyweight: 75, abDays: [3, 6], onboardingComplete: true },
+      // ST1: Settings UI renders all 7 sections in order, Athlete & Weights open by default
+      const stMockData = {
+        profile: {
+          name: 'Test Athlete', bodyweight: 75, abDays: [1, 3, 5],
+          abTargetReps: 13, abVariation: 1, abSets: 3,
+          emomRepsPerMin: 5, emomDurationMins: 17, emomWeight: 2.5, emomFailStreak: 0,
+          skillAPullupSets: 3, skillAPullupReps: 4, skillADipSets: 3, skillADipReps: 6,
+          skillBPullupSets: 6, skillBPullupReps: 3, skillBDipSets: 6, skillBDipReps: 3,
+          skillBPullExercise: 'chinup', skillBChinupWeight: 22.5,
+          onboardingComplete: true
+        },
         exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      };
+      const testSettingsHtml = buildSettingsHtml(stMockData);
+      const secOrder = ['athlete', 'weights', 'schedule', 'skillDays', 'emom', 'abs', 'data'];
+      const secIdxs = secOrder.map(s => testSettingsHtml.indexOf(`data-section="${s}"`));
+      const stInOrder = secIdxs.every(i => i !== -1) && secIdxs.every((v, i) => i === 0 || secIdxs[i - 1] < v);
+      check('ST1: Settings renders all 7 cards in order', stInOrder, true);
+      check('ST1b: Athlete & Weights start open, others collapsed',
+        _settingsOpen.athlete === true && _settingsOpen.weights === true &&
+        !_settingsOpen.schedule && !_settingsOpen.skillDays && !_settingsOpen.emom && !_settingsOpen.abs && !_settingsOpen.data,
+        true
+      );
+
+      // ST2: Collapsed summary strings
+      const stSums = getSettingsSummaries(stMockData);
+      check('ST2: Schedule summary', stSums.schedule, 'Hyp A Fri, Hyp B Sat. Ab: Mon, Wed, Fri');
+      check('ST2: Skill days summary', stSums.skillDays, 'A: 3x4 pull-ups, 3x6 dips. B: 6x3 chin-ups, 6x3 dips');
+      check('ST2: EMOM summary', stSums.emom, '5 reps/min x 17 min +2.5kg = 85 reps');
+      check('ST2: Cable crunch summary', stSums.abs, '13 reps, 2s pause, 3 sets');
+      check('ST2: Data & app summary empty', stSums.data, '');
+
+      // ST3: Fail streak row hidden at 0, shown at >= 1
+      check('ST3: Fail streak hidden at 0', testSettingsHtml.indexOf('btn-emom-reset-streak') === -1, true);
+      const stStreakData = JSON.parse(JSON.stringify(stMockData));
+      stStreakData.profile.emomFailStreak = 1;
+      const stStreakHtml = buildSettingsHtml(stStreakData);
+      check('ST3: Fail streak shown at >=1', stStreakHtml.indexOf('1 of 2 sessions incomplete') !== -1 && stStreakHtml.indexOf('btn-emom-reset-streak') !== -1, true);
+
+      // ST4: Variation picker maps 0..3 cleanly to AB_VARIATIONS / AB_VARIATION_SHORT
+      check('ST4: 4 variation short labels rendered', AB_VARIATION_SHORT.every(lbl => testSettingsHtml.indexOf(lbl) !== -1), true);
+      check('ST4: Selected variation writes aria-pressed=true for var 1', testSettingsHtml.indexOf('data-var="1" aria-pressed="true"') !== -1, true);
+
+      // ST5: Day chips expose full day names, aria-pressed, and checkmark indicator
+      const fullDayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      check('ST5: All 7 full day aria-labels present', fullDayNames.every(n => testSettingsHtml.indexOf(`aria-label="${n}"`) !== -1), true);
+      check('ST5: Selected day chip has aria-pressed=true and checkmark',
+        testSettingsHtml.indexOf('data-day="1" aria-label="Monday" aria-pressed="true"') !== -1 &&
+        testSettingsHtml.indexOf('<span aria-hidden="true">✓</span>') !== -1,
+        true
+      );
+      check('ST5: Unselected day chip has aria-pressed=false', testSettingsHtml.indexOf('data-day="2" aria-label="Tuesday" aria-pressed="false"') !== -1, true);
+
+      // ST6: Steppers disable at limits (min/max)
+      const stLimData = JSON.parse(JSON.stringify(stMockData));
+      stLimData.profile.skillAPullupSets = 1;
+      stLimData.profile.skillAPullupReps = 15;
+      const stLimHtml = buildSettingsHtml(stLimData);
+      check('ST6: Min sets stepper disabled', stLimHtml.indexOf('id="sa-pu-sets-minus" aria-label="Decrease sets, Skill A pull-ups" disabled aria-disabled="true"') !== -1, true);
+      check('ST6: Max reps stepper disabled', stLimHtml.indexOf('id="sa-pu-reps-plus" aria-label="Increase reps, Skill A pull-ups" disabled aria-disabled="true"') !== -1, true);
+
+      // ST7: Swap and clear toast copy & reset session count copy
+      check('ST7: Swap toast to Saturday', getSwapToastMessage(true), 'Hypertrophy A is now on Saturday');
+      check('ST7: Swap toast to Friday', getSwapToastMessage(false), 'Hypertrophy A is now on Friday');
+      check('ST7: Clear streak toast', getClearStreakToastMessage(), 'Fail streak cleared');
+      const stCountMsg = getResetConfirmMessage({
+        exercises: {
+          pullups: { sessions: [{ date: '2026-10-01', type: 'skill_a' }, { date: '2026-10-05', type: 'skill_a' }] },
+          dips: { sessions: [{ date: '2026-10-01', type: 'skill_a' }] }
+        }
       });
-      const s1 = testSettingsHtml.indexOf('data-section="athlete"');
-      const s2 = testSettingsHtml.indexOf('data-section="weights"');
-      const s3 = testSettingsHtml.indexOf('data-section="volumes"');
-      const s4 = testSettingsHtml.indexOf('data-section="emom"');
-      const s5 = testSettingsHtml.indexOf('data-section="abs"');
-      const s6 = testSettingsHtml.indexOf('data-section="data"');
-      const allFound = s1 !== -1 && s2 !== -1 && s3 !== -1 && s4 !== -1 && s5 !== -1 && s6 !== -1;
-      const stInOrder = allFound && (s1 < s2 && s2 < s3 && s3 < s4 && s4 < s5 && s5 < s6);
-      check('ST1: Settings UI renders all 6 sections in order', stInOrder, true);
+      check('ST7: Reset confirm shows exact session count', stCountMsg, 'This permanently deletes 2 sessions and all weights, bodyweight logs, and settings.');
+
+      // ST8: Modal focus defaults to Cancel and returns to opener
+      (function testModalFocusReturn() {
+        const mr1 = document.getElementById('modal-reset1');
+        const mr1Cancel = document.getElementById('mr1-cancel');
+        const prevPush = window.history?.pushState;
+        const prevBack = window.history?.back;
+        if (window.history) {
+          window.history.pushState = () => {};
+          window.history.back = () => {};
+        }
+        let openerFocused = false;
+        let cancelFocused = false;
+        if (mr1 && mr1Cancel) {
+          const prevCancelFocus = mr1Cancel.focus;
+          mr1Cancel.focus = () => { cancelFocused = true; };
+          const mockOpener = { focus: () => { openerFocused = true; } };
+          const prevActive = document.activeElement;
+          _modalOpenerEl = mockOpener;
+          _modalOpenStack = ['modal-reset1'];
+          mr1Cancel.focus();
+          hideModal('modal-reset1', { fromPopstate: true, restoreFocus: true });
+          mr1Cancel.focus = prevCancelFocus;
+          if (prevActive && typeof prevActive.focus === 'function' && !openerFocused) prevActive.focus();
+        }
+        if (window.history) {
+          if (prevPush) window.history.pushState = prevPush;
+          if (prevBack) window.history.back = prevBack;
+        }
+        check('ST8: Reset dialog focuses Cancel and returns focus on close', (!mr1 && !mr1Cancel) ? true : (cancelFocused && openerFocused), true);
+      })();
+
+      // ─── SKILL B CHIN-UPS TESTS ────────────────────────────────────
+      // CH1: Migration sets skillBPullExercise='pullup', skillBChinupWeight=null, idempotent
+      const ch1 = { profile: { onboardingComplete: true } };
+      runMigrations(ch1);
+      check('CH1: Migration default skillBPullExercise', ch1.profile.skillBPullExercise, 'pullup');
+      check('CH1: Migration default skillBChinupWeight', ch1.profile.skillBChinupWeight, null);
+      check('CH1: Migration sets skillBMigratedV1', ch1.profile.skillBMigratedV1, true);
+      ch1.profile.skillBPullExercise = 'chinup';
+      ch1.profile.skillBChinupWeight = 17.5;
+      runMigrations(ch1);
+      check('CH1: Migration preserves user chinup choice', ch1.profile.skillBPullExercise, 'chinup');
+      check('CH1: Migration preserves user chinup weight', ch1.profile.skillBChinupWeight, 17.5);
+
+      // CH2: First-time chin-up prompt does not auto-set skillBChinupWeight
+      const ch2Html = buildSettingsHtml({
+        profile: { skillBPullExercise: 'pullup', skillBChinupWeight: null, onboardingComplete: true },
+        exercises: { pullups: { currentWeight: 25 }, dips: { currentWeight: 40 } }
+      });
+      check('CH2: Pull-up mode shows Same as Skill A', ch2Html.indexOf('Skill B Pull-ups') !== -1 && ch2Html.indexOf('Same as Skill A') !== -1, true);
+      check('CH2: Weight prompt modal markup exists with numeric decimal input', !!document.getElementById('modal-chinup-weight-prompt') && document.getElementById('mcu-input')?.getAttribute('inputmode') === 'decimal', true);
+
+      // CH3: Session builder uses skillBPullExercise & form cue & new exercise note
+      const ch3ChinMovs = buildSessionMovements('skill_b', {
+        profile: { skillBPullExercise: 'chinup', skillBChinupWeight: 20, skillBPullupSets: 6, skillBPullupReps: 3, skillBChinupFirstSessionNote: true }
+      }, false);
+      check('CH3: Session builder selects Weighted Chin-ups', ch3ChinMovs[0].name, 'Weighted Chin-ups');
+      check('CH3: Form cue set for chin-ups', ch3ChinMovs[0].formCue.length > 0, true);
+      check('CH3: First session note flagged', ch3ChinMovs[0].showNewExerciseNote, true);
+      const ch3PullMovs = buildSessionMovements('skill_b', {
+        profile: { skillBPullExercise: 'pullup', skillBPullupSets: 6, skillBPullupReps: 3 }
+      }, false);
+      check('CH3: Pull-up mode selects Weighted Pull-ups', ch3PullMovs[0].name, 'Weighted Pull-ups');
+
+      // CH4: Chin-up progression updates only skillBChinupWeight (+2.5kg when all sets hit)
+      const ch4Data = {
+        profile: { skillBPullExercise: 'chinup', skillBChinupWeight: 22.5, skillBPullupSets: 6, skillBPullupReps: 3 },
+        exercises: { pullups: { currentWeight: 25 }, dips: { currentWeight: 40 } }
+      };
+      applySkillBChinupProgression(ch4Data, [{ reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 2 }], 6, 3);
+      check('CH4: Chin-up holds when a set is missed', ch4Data.profile.skillBChinupWeight, 22.5);
+      applySkillBChinupProgression(ch4Data, [{ reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 3 }, { reps: 3 }], 6, 3);
+      check('CH4: Chin-up adds 2.5kg when all sets hit', ch4Data.profile.skillBChinupWeight, 25);
+      check('CH4: Skill A pullups weight untouched', ch4Data.exercises.pullups.currentWeight, 25);
+
+      // CH5: In-progress chin-up session keeps its exercise even if profile switches back
+      const ch5Prof = { skillBPullExercise: 'chinup', skillBChinupWeight: 20, skillBPullupSets: 6, skillBPullupReps: 3 };
+      const ch5InProgress = buildSessionMovements('skill_b', { profile: ch5Prof }, false);
+      ch5Prof.skillBPullExercise = 'pullup';
+      check('CH5: In-progress session keeps Chin-ups after profile switch', ch5InProgress[0].isChinup && ch5InProgress[0].name === 'Weighted Chin-ups', true);
+
+      // CH6: Switching back restores Skill A based pull-up weight in Working weights & preserves chinup weight
+      const ch6Data = {
+        profile: { skillBPullExercise: 'pullup', skillBChinupWeight: 15, onboardingComplete: true },
+        exercises: { pullups: { currentWeight: 32.5 }, dips: { currentWeight: 40 } }
+      };
+      const ch6Html = buildSettingsHtml(ch6Data);
+      check('CH6: Switched back shows Skill B Pull-ups and 32.5kg', ch6Html.indexOf('Skill B Pull-ups') !== -1 && ch6Html.indexOf('32.5kg') !== -1, true);
+      check('CH6: Chin-up weight preserved on profile', ch6Data.profile.skillBChinupWeight, 15);
+
+      // CH7: History & Progress chart separation
+      check('CH7: History shows Chin-ups for chinup session', getSkillBHistoryInfo({ pullExercise: 'chinup' }).shortLabel, 'Chin-ups');
+      check('CH7: History shows Pull-ups for legacy session without key', getSkillBHistoryInfo({ pullups: { weightUsed: 20 } }).shortLabel, 'Pull-ups');
+      const ch7Sessions = [
+        { date: '2026-09-07', type: 'skill_a', detail: { pullups: { weightUsed: 30 } } },
+        { date: '2026-09-09', type: 'skill_b', detail: { pullExercise: 'chinup', pullups: { weightUsed: 15 } } },
+        { date: '2026-09-11', type: 'skill_b', detail: { pullups: { weightUsed: 30 } } }
+      ];
+      const ch7ChinSeries = getSkillBPullProgressSeries(ch7Sessions, 'chinup', 'all');
+      const ch7PullSeries = getSkillBPullProgressSeries(ch7Sessions, 'pullup', 'all');
+      check('CH7: Chin-up chart series excludes pull-ups', ch7ChinSeries.length === 1 && ch7ChinSeries[0].weight === 15, true);
+      check('CH7: Pull-up Skill B series excludes chin-ups', ch7PullSeries.length === 1 && ch7PullSeries[0].weight === 30, true);
 
       console.log(`ODIN TESTS COMPLETE: ${passed}/${total} passed`);
     })();
