@@ -590,19 +590,60 @@
       padding: 18px 20px;
     }
 
+    .presc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .presc-ex-name {
       font-size: 14px;
       font-weight: 700;
       color: var(--text);
       margin-bottom: 6px;
+      min-width: 0;
+    }
+
+    .presc-card-top .presc-ex-name {
+      margin-bottom: 0;
+    }
+
+    .ab-var-chip {
+      flex-shrink: 0;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(255, 214, 0, 0.12);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      line-height: 1.3;
     }
 
     .presc-weight {
       font-size: 42px;
       font-weight: 900;
       color: var(--accent);
-      line-height: 1;
+      line-height: 1.05;
       margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .presc-weight.compact {
+      font-size: 32px;
+    }
+
+    .presc-weight.ultra-compact {
+      font-size: 26px;
     }
 
     .presc-weight span {
@@ -613,14 +654,45 @@
     }
 
     .presc-sets {
-      font-size: 13px;
-      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
     }
 
     .presc-rir {
-      font-size: 12px;
-      color: #555;
-      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .presc-cue {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .presc-new-note {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .input-error {
+      font-size: 13px;
+      color: var(--danger);
+      line-height: 1.4;
+      margin-top: 6px;
+      display: none;
     }
 
     /* ── Missed Session Banner ── */
@@ -1123,9 +1195,9 @@
       border: none;
       color: var(--muted);
       font-family: inherit;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
@@ -1142,10 +1214,33 @@
     }
 
     /* Extra bottom padding on tab screens so content clears the nav */
-    #s-today .scroll-pad,
+    #s-today .scroll-pad {
+      height: calc(144px + env(safe-area-inset-bottom, 0px));
+    }
+
     #s-history .scroll-pad,
     #s-progress .scroll-pad {
       height: 80px;
+    }
+
+    #today-cta {
+      position: sticky;
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 20px 12px;
+      background: linear-gradient(to top, #0a0a0a 75%, transparent);
+      z-index: 150;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    #today-cta:empty {
+      display: none;
+    }
+
+    #today-cta .btn {
+      min-height: 44px;
     }
 
     #s-settings .scroll-pad {
@@ -1995,8 +2090,9 @@
               </div>
             </div>
             <div class="input-hint">Working weight (kg added)</div>
-            <input class="input-field" id="input-pullups" type="text" inputmode="decimal" min="0" max="200" step="0.5"
+            <input class="input-field" id="input-pullups" type="text" inputmode="decimal" min="0" max="200" step="0.25"
               placeholder="e.g. 20" autocomplete="off" />
+            <div class="input-error" id="err-pullups" role="alert"></div>
           </div>
           <div class="weight-card">
             <div class="weight-card-header">
@@ -2006,8 +2102,9 @@
               </div>
             </div>
             <div class="input-hint">Working weight (kg added)</div>
-            <input class="input-field" id="input-dips" type="text" inputmode="decimal" min="0" max="200" step="0.5"
+            <input class="input-field" id="input-dips" type="text" inputmode="decimal" min="0" max="200" step="0.25"
               placeholder="e.g. 30" autocomplete="off" />
+            <div class="input-error" id="err-dips" role="alert"></div>
           </div>
           <div class="weight-card">
             <div class="weight-card-header">
@@ -2062,20 +2159,19 @@
 
     <!-- ════ SCREEN 3 — TODAY ════ -->
     <div class="screen" id="s-today">
-      <div class="inner" style="padding-top:24px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-          <div>
-            <div id="today-day" style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;">TODAY</div>
+      <div class="inner" style="padding-top:24px;flex:1 0 auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+          <div style="min-width:0;flex:1;">
+            <div id="today-day" style="font-size:13px;font-weight:800;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;line-height:1.4;">TODAY</div>
             <div id="today-date" style="font-size:22px;font-weight:900;color:var(--text);">—</div>
           </div>
-          <div id="today-user-pill" style="font-size:12px;font-weight:700;color:var(--accent);background:rgba(255,214,0,0.12);padding:6px 12px;border-radius:var(--radius-pill);">ODIN</div>
+          <div id="today-user-pill" style="font-size:13px;font-weight:700;color:var(--accent);background:rgba(255,214,0,0.12);padding:6px 12px;border-radius:var(--radius-pill);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;">ODIN</div>
         </div>
 
         <div id="today-content"></div>
-        <div class="gap-24"></div>
-        <div id="today-cta"></div>
         <div class="scroll-pad"></div>
       </div>
+      <div id="today-cta"></div>
     </div>
 
 
@@ -2237,8 +2333,9 @@
       <div class="modal-title" id="mwa-title">Adjust Weight</div>
       <div class="modal-body" style="margin-bottom:12px;font-size:13px;">Current: <strong id="mwa-current">—</strong></div>
       <input type="text" class="set-number-input" id="mwa-input" inputmode="decimal"
-        style="width:100%;margin-bottom:16px;font-size:24px;text-align:center;" placeholder="0" step="0.5" />
-      <div class="modal-actions">
+        style="width:100%;font-size:24px;text-align:center;" placeholder="0" step="0.25" />
+      <div class="input-error" id="mwa-error" role="alert" style="margin-bottom:12px;text-align:center;"></div>
+      <div class="modal-actions" style="margin-top:16px;">
         <button class="btn btn-ghost" id="mwa-cancel">Cancel</button>
         <button class="btn btn-primary" id="mwa-save">Save</button>
       </div>
@@ -2251,8 +2348,9 @@
       <div class="modal-title">Hypertrophy Dip Weight</div>
       <div class="modal-body" style="margin-bottom:12px;font-size:13px;">Current: <strong id="mhd-current">—</strong></div>
       <input type="text" class="set-number-input" id="mhd-input" inputmode="decimal"
-        style="width:100%;margin-bottom:16px;font-size:24px;text-align:center;" placeholder="30" step="0.5" />
-      <div class="modal-actions">
+        style="width:100%;font-size:24px;text-align:center;" placeholder="30" step="0.25" />
+      <div class="input-error" id="mhd-error" role="alert" style="margin-bottom:12px;text-align:center;"></div>
+      <div class="modal-actions" style="margin-top:16px;">
         <button class="btn btn-ghost" id="mhd-cancel">Cancel</button>
         <button class="btn btn-primary" id="mhd-save">Save</button>
       </div>
@@ -2265,8 +2363,9 @@
       <div class="modal-title">Starting Pull-up Weight</div>
       <div class="modal-body" style="margin-bottom:12px;font-size:13px;">Enter added weight for Hypertrophy B pull-ups (kg):</div>
       <input type="text" class="set-number-input" id="mhb-input" inputmode="decimal"
-        style="width:100%;margin-bottom:16px;font-size:24px;text-align:center;" placeholder="0" />
-      <div class="modal-actions">
+        style="width:100%;font-size:24px;text-align:center;" placeholder="0" step="0.25" />
+      <div class="input-error" id="mhb-error" role="alert" style="margin-bottom:12px;text-align:center;"></div>
+      <div class="modal-actions" style="margin-top:16px;">
         <button class="btn btn-ghost" id="mhb-cancel">Cancel</button>
         <button class="btn btn-primary" id="mhb-confirm">Start Session</button>
       </div>
@@ -2279,8 +2378,9 @@
       <div class="modal-title" id="mcu-title">Starting Chin-up Weight</div>
       <div class="modal-body" id="mcu-body" style="margin-bottom:12px;font-size:13px;">Enter your starting added weight for Skill B weighted chin-ups (kg). Defaults to your Skill A pull-up weight and progresses independently.</div>
       <input type="text" class="set-number-input" id="mcu-input" inputmode="decimal"
-        style="width:100%;margin-bottom:16px;font-size:24px;text-align:center;" placeholder="0" />
-      <div class="modal-actions">
+        style="width:100%;font-size:24px;text-align:center;" placeholder="0" step="0.25" />
+      <div class="input-error" id="mcu-error" role="alert" style="margin-bottom:12px;text-align:center;"></div>
+      <div class="modal-actions" style="margin-top:16px;">
         <button type="button" class="btn btn-ghost" id="mcu-cancel">Cancel</button>
         <button type="button" class="btn btn-primary" id="mcu-confirm">Confirm</button>
       </div>
@@ -2385,8 +2485,8 @@
     // ODIN ENGINE IMPLEMENTATION
     // ═══════════════════════════════════════════════════════════════
 
-    const APP_VERSION = '1.3.2';
-    const BUILD_TIMESTAMP = '2026-12-09 15:52';
+    const APP_VERSION = '1.3.3';
+    const BUILD_TIMESTAMP = '2026-12-09 16:07';
 
     function escapeHtml(str) {
       return (str || '')
@@ -2408,18 +2508,43 @@
     const STORAGE_KEY = 'odin_data';
     const SS_STORAGE_KEY = 'odin_active_session';
 
-    const AB_VARIATIONS = [
-      'Standard',
-      '2s pause at the bottom (fully crunched)',
-      '3s pause at the bottom',
-      '3s lowering plus 2s pause at the bottom'
+    const AB_VARIATION_TABLE = [
+      { short: 'Standard', cue: 'No pause' },
+      { short: '2s pause', cue: 'Hold 2 seconds fully crunched' },
+      { short: '3s pause', cue: 'Hold 3 seconds fully crunched' },
+      { short: 'Slow + pause', cue: 'Lower for 3 seconds, hold 2 seconds crunched' }
     ];
-    const AB_VARIATION_SHORT = [
-      'Standard',
-      '2s pause',
-      '3s pause',
-      'Slow + pause'
-    ];
+    const AB_VARIATION_SHORT = AB_VARIATION_TABLE.map(v => v.short);
+    const AB_VARIATIONS = AB_VARIATION_TABLE.map(v => v.cue);
+
+    function getAbVariationEntry(idx) {
+      const i = Number.isInteger(idx) ? idx : (parseInt(idx, 10) || 0);
+      return AB_VARIATION_TABLE[i] || AB_VARIATION_TABLE[0];
+    }
+
+    function validateAddedWeight(raw) {
+      const str = (raw === null || raw === undefined ? '' : raw).toString().trim();
+      if (str === '') return { ok: false, error: 'Enter a weight between 0 and 200 kg.' };
+      const norm = str.replace(',', '.');
+      if (!/^-?\d+(\.\d+)?$/.test(norm)) {
+        return { ok: false, error: 'Enter a valid number (0–200 kg).' };
+      }
+      const num = parseFloat(norm);
+      if (isNaN(num) || num < 0 || num > 200) {
+        return { ok: false, error: 'Weight must be between 0 and 200 kg.' };
+      }
+      if (Math.abs(num * 4 - Math.round(num * 4)) > 1e-6) {
+        return { ok: false, error: 'Use 0.25 kg steps (e.g. 20, 20.25, 22.5).' };
+      }
+      return { ok: true, value: Math.round(num * 100) / 100 };
+    }
+
+    function formatPrescWeightClass(valStr) {
+      const len = (valStr || '').length;
+      if (len >= 10) return 'presc-weight ultra-compact';
+      if (len >= 7) return 'presc-weight compact';
+      return 'presc-weight';
+    }
 
     function getDefaultData() {
       return {
@@ -2731,6 +2856,7 @@
         const nextVariation = variation + 1;
         profile.abVariation = nextVariation;
         profile.abTargetReps = repsMin;
+        profile.abNewVariationFlag = true;
         return {
           progressed: true,
           type: 'variation',
@@ -2992,12 +3118,33 @@
 
       const pInp = document.getElementById('input-pullups');
       const dInp = document.getElementById('input-dips');
+      const pErrEl = document.getElementById('err-pullups');
+      const dErrEl = document.getElementById('err-dips');
 
-      const pVal = parseWeight(pInp?.value);
-      const dVal = parseWeight(dInp?.value);
+      const pCheck = validateAddedWeight(pInp?.value);
+      const dCheck = validateAddedWeight(dInp?.value);
 
-      const validP = pInp?.value.trim() !== '' && !isNaN(pVal) && pVal >= 0;
-      const validD = dInp?.value.trim() !== '' && !isNaN(dVal) && dVal >= 0;
+      const validP = pCheck.ok;
+      const validD = dCheck.ok;
+
+      if (pErrEl) {
+        if (!validP && (pInp?.value || '').trim() !== '') {
+          pErrEl.textContent = pCheck.error;
+          pErrEl.style.display = 'block';
+        } else {
+          pErrEl.textContent = '';
+          pErrEl.style.display = 'none';
+        }
+      }
+      if (dErrEl) {
+        if (!validD && (dInp?.value || '').trim() !== '') {
+          dErrEl.textContent = dCheck.error;
+          dErrEl.style.display = 'block';
+        } else {
+          dErrEl.textContent = '';
+          dErrEl.style.display = 'none';
+        }
+      }
 
       if (bwInp) state.weights.bodyweight = bwInp.value;
       if (pInp) state.weights.pullups = pInp.value;
@@ -3025,10 +3172,16 @@
     }
 
     function completeOnboarding() {
+      const pCheck = validateAddedWeight(document.getElementById('input-pullups')?.value);
+      const dCheck = validateAddedWeight(document.getElementById('input-dips')?.value);
+      if (!pCheck.ok || !dCheck.ok) {
+        updateWeightDisplays();
+        return;
+      }
       const nameVal = (document.getElementById('input-name')?.value || '').trim();
       const bw = parseWeight(document.getElementById('input-bodyweight')?.value) || 0;
-      const pv = roundTo125(parseWeight(document.getElementById('input-pullups')?.value) || 0);
-      const dv = roundTo125(parseWeight(document.getElementById('input-dips')?.value) || 0);
+      const pv = pCheck.value;
+      const dv = dCheck.value;
 
       const maxReps = parseInt(document.getElementById('input-emom-max-reps')?.value);
       const chosenRate = parseInt(document.getElementById('input-emom-start-rate')?.value);
@@ -3091,12 +3244,12 @@
         const daysDiff = (now - lastBwDate) / (1000 * 60 * 60 * 24);
         if (daysDiff >= 30) {
           bwNudgeHTML = `
-        <div style="background:rgba(255,214,0,0.08);border:1px solid rgba(255,214,0,0.25);border-radius:var(--radius-card);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;">
-          <div>
-            <div style="font-size:13px;font-weight:700;color:var(--accent);">Update Bodyweight</div>
-            <div style="font-size:12px;color:var(--muted);">It's been 30+ days since your last update.</div>
+        <div style="background:rgba(255,214,0,0.08);border:1px solid rgba(255,214,0,0.25);border-radius:var(--radius-card);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:13px;font-weight:700;color:var(--accent);line-height:1.4;">Update Bodyweight</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.45;">It's been 30+ days since your last update.</div>
           </div>
-          <button class="btn btn-primary" id="btn-nudge-bw" style="width:auto;height:36px;padding:0 14px;font-size:12px;">Log BW</button>
+          <button class="btn btn-primary" id="btn-nudge-bw" style="width:auto;min-height:44px;height:auto;padding:8px 14px;font-size:13px;flex-shrink:0;">Log BW</button>
         </div>`;
         }
       }
@@ -3131,7 +3284,7 @@
 
         const previewHTML = `
       <div style="margin-bottom:24px;">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">NEXT SESSION — ${nextSched.title}</div>
+        <div style="font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);line-height:1.4;margin-bottom:10px;">NEXT SESSION — ${nextSched.title}</div>
         <div class="day-badge ${nextSched.badgeCls || 'heavy'}" style="margin-bottom:12px;">${nextSched.badge || 'WORKOUT'}</div>
         <div style="display:flex;flex-direction:column;gap:10px;">${nextCardsHTML}</div>
       </div>`;
@@ -3156,7 +3309,7 @@
       content.innerHTML = bwNudgeHTML + `
     <div style="margin-bottom:16px;">
       <div class="day-badge ${sched.badgeCls}" style="margin-bottom:10px;">${sched.badge}</div>
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">TODAY'S WORKOUT</div>
+      <div style="font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);line-height:1.4;">TODAY'S WORKOUT</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">${workoutCardsHTML}</div>`;
 
@@ -3177,6 +3330,11 @@
       const emomDur = data.profile.emomDurationMins || 30;
       const emomWeight = data.profile.emomWeight || 0;
 
+      function _wDisplay(wVal) {
+        const wStr = fmtWeight(wVal);
+        return `<div class="${formatPrescWeightClass(wStr)}">${wStr}<span>kg</span></div>`;
+      }
+
       let cards = '';
       if (sessionType === 'skill_a') {
         const saPuS = data.profile.skillAPullupSets || 3;
@@ -3186,13 +3344,13 @@
         cards = `
       <div class="presc-card">
         <div class="presc-ex-name">1. Weighted Pull-ups</div>
-        <div class="presc-weight">${fmtWeight(pW)}<span>kg</span></div>
+        ${_wDisplay(pW)}
         <div class="presc-sets">${saPuS} sets × ${saPuR} reps</div>
         <div class="presc-rir">${saPuS} sets × ${saPuR} reps — hit all ${saPuS} to progress</div>
       </div>
       <div class="presc-card">
         <div class="presc-ex-name">2. Weighted Dips</div>
-        <div class="presc-weight">${fmtWeight(dW)}<span>kg</span></div>
+        ${_wDisplay(dW)}
         <div class="presc-sets">${saDipS} sets × ${saDipR} reps</div>
         <div class="presc-rir">${saDipS} sets × ${saDipR} reps — hit all ${saDipS} to progress</div>
       </div>`;
@@ -3206,27 +3364,28 @@
         cards = `
       <div class="presc-card">
         <div class="presc-ex-name">1. ${sbIsChinup ? 'Weighted Chin-ups' : 'Weighted Pull-ups'}</div>
-        <div class="presc-weight">${fmtWeight(sbPuW)}<span>kg</span></div>
+        ${_wDisplay(sbPuW)}
         <div class="presc-sets">${sbPuS} sets × ${sbPuR} reps</div>
         <div class="presc-rir">${sbIsChinup ? 'Independent chin-up weight' : 'Mirrors Skill A weight'}</div>
       </div>
       <div class="presc-card">
         <div class="presc-ex-name">2. Weighted Dips</div>
-        <div class="presc-weight">${fmtWeight(dW)}<span>kg</span></div>
+        ${_wDisplay(dW)}
         <div class="presc-sets">${sbDipS} sets × ${sbDipR} reps</div>
         <div class="presc-rir">Mirrors Skill A weight</div>
       </div>`;
       } else if (sessionType === 'hypertrophy_a') {
+        const emomMain = `${emomRpm} reps/min × ${emomDur} min`;
         cards = `
       <div class="presc-card">
         <div class="presc-ex-name">1. Pull-ups EMOM</div>
-        <div class="presc-weight">${emomRpm}<span>reps/min</span> × ${emomDur}<span>min</span>${emomWeight > 0 ? ` (+${fmtWeight(emomWeight)}kg)` : ''}</div>
+        <div class="${formatPrescWeightClass(emomMain)}">${emomRpm}<span>reps/min</span> × ${emomDur}<span>min</span>${emomWeight > 0 ? ` <span>+${fmtWeight(emomWeight)}kg</span>` : ''}</div>
         <div class="presc-sets">${emomDur} minutes = ${emomRpm * emomDur} total reps</div>
         <div class="presc-rir">Every minute on the minute timer</div>
       </div>
       <div class="presc-card">
         <div class="presc-ex-name">2. Weighted Dips</div>
-        <div class="presc-weight">${fmtWeight(dW)}<span>kg</span></div>
+        ${_wDisplay(dW)}
         <div class="presc-sets">Cluster sets of 3 reps</div>
         <div class="presc-rir">Cluster sets to failure (log total sets completed)</div>
       </div>`;
@@ -3234,37 +3393,73 @@
         const hbSets = data.profile.hbPullupSets || 3;
         const hbReps = data.profile.hbPullupReps || 12;
         const hbWeight = data.profile.hbPullupWeight !== null && data.profile.hbPullupWeight !== undefined ? data.profile.hbPullupWeight : null;
-        const hbWeightDisplay = hbWeight !== null ? `${fmtWeight(hbWeight)}<span>kg</span>` : `—<span>kg</span>`;
-        return `
+        const hbWeightDisplay = hbWeight !== null ? _wDisplay(hbWeight) : `<div class="presc-weight">—<span>kg</span></div>`;
+        cards = `
       <div class="presc-card">
         <div class="presc-ex-name">1. Weighted Pull-ups</div>
-        <div class="presc-weight">${hbWeightDisplay}</div>
+        ${hbWeightDisplay}
         <div class="presc-sets">${hbSets} sets × ${hbReps} reps</div>
         <div class="presc-rir">${hbSets} sets × ${hbReps} reps — hit all to progress</div>
       </div>
       <div class="presc-card">
         <div class="presc-ex-name">2. Weighted Dips</div>
-        <div class="presc-weight">${fmtWeight(hypW)}<span>kg</span></div>
+        ${_wDisplay(hypW)}
         <div class="presc-sets">5 sets: 10/8/6/4/2 reps</div>
         <div class="presc-rir">50% of Skill A dip weight</div>
       </div>`;
+        return cards;
       }
 
       if (hasAbs) {
         const abSets = data.profile.abSets || 3;
         const abTargetReps = data.profile.abTargetReps || 15;
+        const abRepsMin = data.profile.abRepsMin || 12;
+        const abRepsMax = data.profile.abRepsMax || 20;
+        const abInc = data.profile.abRepIncrement || 1;
+        const abWStep = data.profile.abWeightStep || 0;
         const abVar = data.profile.abVariation || 0;
-        const abVariationName = AB_VARIATIONS[abVar] || 'Standard';
-        const abW = parseWeight(data.profile.abWeight) || 0;
-        const isLadderComplete = abVar >= 3 && abTargetReps >= (data.profile.abRepsMax || 20) && (data.profile.abWeightStep || 0) <= 0;
-        const exNum = (sessionType === 'skill_a' || sessionType === 'skill_b') ? 4 : 3;
+        const abEntry = getAbVariationEntry(abVar);
+
+        const rawAbW = data.profile.abWeight;
+        let abWeightPart = '';
+        if (rawAbW !== undefined && rawAbW !== null && String(rawAbW).trim() !== '') {
+          const abWStr = String(rawAbW).trim();
+          const parsedAbW = parseWeight(abWStr);
+          if (/^-?\d+([.,]\d+)?$/.test(abWStr)) {
+            if (!isNaN(parsedAbW) && parsedAbW > 0) abWeightPart = ` · ${fmtWeight(parsedAbW)}kg`;
+          } else {
+            abWeightPart = ` · ${escapeHtml(abWStr)}`;
+          }
+        }
+
+        let abProgressHtml = '';
+        if (data.profile.abNewVariationFlag) {
+          abProgressHtml = `<div class="presc-new-note">New: ${escapeHtml(abEntry.short)}. Reps reset to ${abTargetReps}.</div>`;
+        } else if (abTargetReps < abRepsMax) {
+          const nextReps = Math.min(abRepsMax, abTargetReps + abInc);
+          abProgressHtml = `<div class="presc-rir">Next session: ${nextReps} reps</div>`;
+        } else if (abWStep > 0) {
+          abProgressHtml = `<div class="presc-rir">Hit ${abRepsMax} on every set to add +${fmtWeight(abWStep)}kg, back to ${abRepsMin} reps</div>`;
+        } else if (abVar < 3) {
+          const nextEntry = getAbVariationEntry(abVar + 1);
+          abProgressHtml = `<div class="presc-rir">Hit ${abRepsMax} on every set to move up: ${escapeHtml(nextEntry.short)}, back to ${abRepsMin} reps</div>`;
+        } else {
+          abProgressHtml = `<div class="presc-rir">Last variation: switch exercise when you top out</div>`;
+        }
+
+        const visibleCount = (cards.match(/class="presc-card"/g) || []).length;
+        const exNum = visibleCount + 1;
 
         cards += `
       <div class="presc-card">
-        <div class="presc-ex-name">${exNum}. Cable Crunch</div>
-        <div class="presc-weight">${abVariationName}${abW > 0 ? ` • ${fmtWeight(abW)}kg` : ''}</div>
-        <div class="presc-sets">${abSets} sets × ${abTargetReps} reps</div>
-        <div class="presc-rir">${isLadderComplete ? '<span style="color:var(--warning);font-weight:700;">Ladder complete, switch exercise</span>' : 'Double progression ab work'}</div>
+        <div class="presc-card-top">
+          <div class="presc-ex-name">${exNum}. Cable Crunch</div>
+          <span class="ab-var-chip">${escapeHtml(abEntry.short)}</span>
+        </div>
+        <div class="presc-weight">${abTargetReps}<span>reps</span></div>
+        <div class="presc-sets">${abSets} sets${abWeightPart}</div>
+        <div class="presc-cue">${escapeHtml(abEntry.cue)}</div>
+        ${abProgressHtml}
       </div>`;
       }
 
@@ -3310,8 +3505,10 @@
     function promptHbStartingWeight(wasUnscheduled) {
       pendingHbUnscheduled = wasUnscheduled;
       const inp = document.getElementById('mhb-input');
+      const errEl = document.getElementById('mhb-error');
+      if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
       if (inp) inp.value = '';
-      showModal('modal-hb-weight-prompt');
+      showModal('modal-hb-weight-prompt', 'mhb-input');
     }
 
     function startSession(sessionType, wasUnscheduled = false) {
@@ -3388,13 +3585,15 @@
 
       if (shouldIncludeAbs) {
         const abVar = prof.abVariation || 0;
+        const abEntry = getAbVariationEntry(abVar);
         movs.push({
           id: 'cable_crunch',
           name: 'Cable Crunch',
           totalSets: prof.abSets || 3,
           targetReps: prof.abTargetReps || 15,
           variation: abVar,
-          variationName: AB_VARIATIONS[abVar] || 'Standard',
+          variationName: abEntry.short,
+          variationCue: abEntry.cue,
           isAb: true
         });
       }
@@ -3554,7 +3753,7 @@
 
       if (mov.isAb) {
         const abVar = data.profile.abVariation || 0;
-        const abVariationName = AB_VARIATIONS[abVar] || 'Standard';
+        const abEntry = getAbVariationEntry(abVar);
         const targetReps = data.profile.abTargetReps || 15;
         const repsMax = data.profile.abRepsMax || 20;
         const weightStep = data.profile.abWeightStep || 0;
@@ -3564,8 +3763,9 @@
         container.innerHTML = `
       <div style="text-align:center;margin-bottom:14px;">
         <div class="session-ex-name" style="font-size:22px;margin-bottom:4px;">Cable Crunch</div>
-        <div style="font-size:14px;color:var(--accent);font-weight:700;margin-bottom:2px;">${abVariationName}${abW > 0 ? ` • ${fmtWeight(abW)}kg` : ''}</div>
-        ${isLadderComplete ? '<div style="font-size:12px;color:var(--warning);font-weight:700;margin-top:4px;">Ladder complete, switch exercise</div>' : ''}
+        <div style="font-size:14px;color:var(--accent);font-weight:700;margin-bottom:2px;">${escapeHtml(abEntry.short)}${abW > 0 ? ` • ${fmtWeight(abW)}kg` : ''}</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.4;margin-top:2px;">${escapeHtml(abEntry.cue)}</div>
+        ${isLadderComplete ? '<div style="font-size:13px;color:var(--warning);font-weight:700;margin-top:4px;">Last variation: switch exercise when you top out</div>' : ''}
       </div>
       <div class="set-input-grid">
         <div class="set-field-wrap">
@@ -3868,14 +4068,18 @@
         if (!sessRecord.detail) sessRecord.detail = {};
         sessRecord.detail.cableCrunchSkipped = true;
       } else if (abSets.length > 0) {
+        const abVarBefore = data.profile.abVariation || 0;
         abProgResult = calcAbProgression(data.profile, abSets);
-        const abVar = data.profile.abVariation || 0;
+        const abEntryUsed = getAbVariationEntry(abProgResult.oldVariation !== undefined ? abProgResult.oldVariation : abVarBefore);
+        if (abProgResult.type !== 'variation' && data.profile.abNewVariationFlag) {
+          data.profile.abNewVariationFlag = false;
+        }
         if (!sessRecord.detail) sessRecord.detail = {};
         sessRecord.detail.cableCrunch = {
           sets: abSets.map(s => s.reps),
           targetReps: abProgResult.oldTargetReps || data.profile.abTargetReps || 15,
-          variation: abProgResult.oldVariation !== undefined ? abProgResult.oldVariation : abVar,
-          variationName: AB_VARIATIONS[abProgResult.oldVariation !== undefined ? abProgResult.oldVariation : abVar] || 'Standard',
+          variation: abProgResult.oldVariation !== undefined ? abProgResult.oldVariation : abVarBefore,
+          variationName: abEntryUsed.short,
           weight: data.profile.abWeight || '',
           weightStep: data.profile.abWeightStep || 0,
           progressed: abProgResult.progressed,
@@ -3991,7 +4195,7 @@
       if (abProgResult?.progressed) {
         let msg = `⚡ Cable Crunch progressed! Target increased to ${data.profile.abTargetReps} reps!`;
         if (abProgResult.type === 'variation') {
-          msg = `⚡ Cable Crunch topped out! Advanced to: ${AB_VARIATIONS[data.profile.abVariation]} (target reset to ${data.profile.abRepsMin} reps)`;
+          msg = `⚡ Cable Crunch topped out! Advanced to: ${getAbVariationEntry(data.profile.abVariation).short} (target reset to ${data.profile.abRepsMin} reps)`;
         } else if (abProgResult.type === 'weight') {
           msg = `⚡ Cable Crunch topped out! Added +${data.profile.abWeightStep}kg (target reset to ${data.profile.abRepsMin} reps)`;
         }
@@ -4279,11 +4483,14 @@
             abBadge = `<span class="inc-chip up" style="font-size:10px;padding:2px 6px;margin-left:6px;">${label}</span>`;
           }
           const abWeightLabel = ab.weight ? ` • ${ab.weight}kg` : '';
+          const abVarLabel = (ab.variation !== undefined && AB_VARIATION_TABLE[ab.variation])
+            ? AB_VARIATION_TABLE[ab.variation].short
+            : (ab.variationName || 'Standard');
           const abExNum = (s.type === 'skill_b' || (s.type === 'skill_a' && detail?.highPullups?.sets?.length > 0)) ? '4' : '3';
           bodyHTML += `
             <div class="history-ex-section">
               <div class="history-ex-name">${abExNum}. Cable Crunch ${abBadge}</div>
-              <div class="history-ex-weight">${escapeHtml(ab.variationName || 'Standard')} (${ab.targetReps || 15} reps${abWeightLabel})</div>
+              <div class="history-ex-weight">${escapeHtml(abVarLabel)} (${ab.targetReps || 15} reps${abWeightLabel})</div>
               ${abSetsText}
             </div>`;
           exSummary += ` • Cable Crunch`;
@@ -5226,7 +5433,9 @@
             if (d.profile.skillBPullExercise === 'chinup') return;
             if (d.profile.skillBChinupWeight === null || d.profile.skillBChinupWeight === undefined) {
               const inp = document.getElementById('mcu-input');
-              const defaultW = roundTo125(d.exercises.pullups?.currentWeight || 0);
+              const errEl = document.getElementById('mcu-error');
+              if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+              const defaultW = Math.min(200, Math.max(0, roundTo125(d.exercises.pullups?.currentWeight || 0)));
               if (inp) inp.value = fmtWeight(defaultW);
               showModal('modal-chinup-weight-prompt', 'mcu-input');
               return;
@@ -5448,27 +5657,36 @@
       }
       document.getElementById('mwa-title').textContent = title;
       document.getElementById('mwa-current').textContent = `${w}kg`;
-      document.getElementById('mwa-input').value = w;
+      const mwaInp = document.getElementById('mwa-input');
+      const mwaErr = document.getElementById('mwa-error');
+      mwaInp.value = w;
+      if (mwaErr) { mwaErr.textContent = ''; mwaErr.style.display = 'none'; }
+      mwaInp.oninput = () => {
+        if (mwaErr) { mwaErr.textContent = ''; mwaErr.style.display = 'none'; }
+      };
       document.getElementById('mwa-save').onclick = () => {
-        const nw = parseWeight(document.getElementById('mwa-input').value);
-        if (!isNaN(nw) && nw >= 0) {
-          const rounded = roundTo125(nw);
-          if (exId === 'hb_pullups') {
-            data.profile.hbPullupWeight = rounded;
-          } else if (exId === 'sb_chinup') {
-            data.profile.skillBChinupWeight = rounded;
-          } else if (exId === 'emom') {
-            overrideEmomWeight(data.profile, rounded);
-          } else if (exId === 'ab') {
-            data.profile.abWeight = rounded > 0 ? rounded : '';
-          } else {
-            data.exercises[exId].currentWeight = rounded;
-          }
-          saveData(data);
-          hideModal('modal-weight-adjust');
-          renderSettingsScreen();
-          renderTodayScreen();
+        const res = validateAddedWeight(mwaInp.value);
+        if (!res.ok) {
+          if (mwaErr) { mwaErr.textContent = res.error; mwaErr.style.display = 'block'; }
+          mwaInp.focus();
+          return;
         }
+        const validated = res.value;
+        if (exId === 'hb_pullups') {
+          data.profile.hbPullupWeight = validated;
+        } else if (exId === 'sb_chinup') {
+          data.profile.skillBChinupWeight = validated;
+        } else if (exId === 'emom') {
+          overrideEmomWeight(data.profile, validated);
+        } else if (exId === 'ab') {
+          data.profile.abWeight = validated > 0 ? validated : '';
+        } else {
+          data.exercises[exId].currentWeight = validated;
+        }
+        saveData(data);
+        hideModal('modal-weight-adjust');
+        renderSettingsScreen();
+        renderTodayScreen();
       };
       showModal('modal-weight-adjust', 'mwa-input');
     }
@@ -5557,15 +5775,22 @@
     document.getElementById('mcu-cancel')?.addEventListener('click', () => {
       hideModal('modal-chinup-weight-prompt');
     });
+    document.getElementById('mcu-input')?.addEventListener('input', () => {
+      const errEl = document.getElementById('mcu-error');
+      if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+    });
     document.getElementById('mcu-confirm')?.addEventListener('click', () => {
       const inp = document.getElementById('mcu-input');
-      const val = parseWeight(inp?.value);
-      if (!inp || inp.value.trim() === '' || isNaN(val) || val < 0) {
+      const errEl = document.getElementById('mcu-error');
+      const res = validateAddedWeight(inp?.value);
+      if (!res.ok) {
+        if (errEl) { errEl.textContent = res.error; errEl.style.display = 'block'; }
         inp?.focus();
         return;
       }
+      if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
       const d = loadData();
-      d.profile.skillBChinupWeight = roundTo125(val);
+      d.profile.skillBChinupWeight = res.value;
       d.profile.skillBPullExercise = 'chinup';
       d.profile.skillBChinupFirstSessionNote = true;
       saveData(d);
@@ -6147,6 +6372,74 @@
       check('CH7: Chin-up chart series excludes pull-ups', ch7ChinSeries.length === 1 && ch7ChinSeries[0].weight === 15, true);
       check('CH7: Pull-up Skill B series excludes chin-ups', ch7PullSeries.length === 1 && ch7PullSeries[0].weight === 30, true);
 
+      // ─── TODAY SCREEN & VARIATION TABLE TESTS ──────────────────────
+      // TD1: Variation table shared labels and cues
+      check('TD1: AB_VARIATION_TABLE has 4 rows', AB_VARIATION_TABLE.length, 4);
+      check('TD1: Index 0 Standard / No pause', getAbVariationEntry(0).short === 'Standard' && getAbVariationEntry(0).cue === 'No pause', true);
+      check('TD1: Index 1 2s pause', getAbVariationEntry(1).short === '2s pause' && getAbVariationEntry(1).cue === 'Hold 2 seconds fully crunched', true);
+      check('TD1: Index 2 3s pause', getAbVariationEntry(2).short === '3s pause' && getAbVariationEntry(2).cue === 'Hold 3 seconds fully crunched', true);
+      check('TD1: Index 3 Slow + pause', getAbVariationEntry(3).short === 'Slow + pause' && getAbVariationEntry(3).cue === 'Lower for 3 seconds, hold 2 seconds crunched', true);
+
+      // TD2: Today Ab card rep target primary value, chip, weight omission / label, cue, no legacy caption
+      const td2Data = {
+        profile: { abSets: 3, abTargetReps: 15, abRepsMin: 12, abRepsMax: 20, abRepIncrement: 1, abVariation: 1, abWeight: 'Full stack', abWeightStep: 0 },
+        exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      };
+      const td2Html = buildPrescriptionCards('skill_b', td2Data, true);
+      check('TD2: Ab primary value is 15 reps', td2Html.indexOf('<div class="presc-weight">15<span>reps</span></div>') !== -1, true);
+      check('TD2: Ab chip shows short label 2s pause', td2Html.indexOf('<span class="ab-var-chip">2s pause</span>') !== -1, true);
+      check('TD2: Ab sets + Full stack line shown', td2Html.indexOf('3 sets · Full stack') !== -1, true);
+      check('TD2: Ab cue shown from shared table', td2Html.indexOf('Hold 2 seconds fully crunched') !== -1, true);
+      check('TD2: Legacy Double progression caption removed', td2Html.indexOf('Double progression ab work') === -1, true);
+      const td2NoWData = {
+        profile: { abSets: 3, abTargetReps: 15, abRepsMin: 12, abRepsMax: 20, abRepIncrement: 1, abVariation: 0, abWeight: '', abWeightStep: 0 },
+        exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      };
+      const td2NoWHtml = buildPrescriptionCards('skill_b', td2NoWData, true);
+      check('TD2: Empty cable weight omits weight part', td2NoWHtml.indexOf('<div class="presc-sets">3 sets</div>') !== -1, true);
+
+      // TD3: Next session and ceiling/last variation lines
+      check('TD3: Below ceiling shows Next session: 16 reps', td2Html.indexOf('Next session: 16 reps') !== -1, true);
+      const td3AtCeil = buildPrescriptionCards('skill_a', {
+        profile: { abSets: 3, abTargetReps: 20, abRepsMin: 12, abRepsMax: 20, abRepIncrement: 1, abVariation: 1, abWeightStep: 0 },
+        exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      }, true);
+      check('TD3: At ceiling shows move up prompt with 3s pause and floor/ceiling', td3AtCeil.indexOf('Hit 20 on every set to move up: 3s pause, back to 12 reps') !== -1, true);
+      const td3LastVar = buildPrescriptionCards('skill_a', {
+        profile: { abSets: 3, abTargetReps: 20, abRepsMin: 12, abRepsMax: 20, abRepIncrement: 1, abVariation: 3, abWeightStep: 0 },
+        exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      }, true);
+      check('TD3: Last variation at ceiling shows switch exercise note', td3LastVar.indexOf('Last variation: switch exercise when you top out') !== -1, true);
+
+      // TD4: New variation note replaces progress line after variation advance
+      const td4Prof = { abSets: 3, abTargetReps: 20, abRepsMin: 12, abRepsMax: 20, abRepIncrement: 1, abVariation: 1, abWeightStep: 0 };
+      calcAbProgression(td4Prof, [{ reps: 20 }, { reps: 20 }, { reps: 20 }]);
+      check('TD4: calcAbProgression sets abNewVariationFlag', td4Prof.abNewVariationFlag, true);
+      const td4Html = buildPrescriptionCards('skill_b', {
+        profile: td4Prof,
+        exercises: { pullups: { currentWeight: 20 }, dips: { currentWeight: 30 } }
+      }, true);
+      check('TD4: Shows highlighted New: 3s pause. Reps reset to 12.', td4Html.indexOf('New: 3s pause. Reps reset to 12.') !== -1, true);
+      check('TD4: Progress line hidden while New note shown', td4Html.indexOf('Next session:') === -1, true);
+
+      // TD5: Visible block numbering has no gaps (1., 2., 3.)
+      check('TD5: Skill A with abs numbers 1., 2., 3.', td3AtCeil.indexOf('1. Weighted Pull-ups') !== -1 && td3AtCeil.indexOf('2. Weighted Dips') !== -1 && td3AtCeil.indexOf('3. Cable Crunch') !== -1 && td3AtCeil.indexOf('4. Cable Crunch') === -1, true);
+      check('TD5: Skill B with abs numbers 1., 2., 3.', td2Html.indexOf('1. Weighted Pull-ups') !== -1 && td2Html.indexOf('2. Weighted Dips') !== -1 && td2Html.indexOf('3. Cable Crunch') !== -1 && td2Html.indexOf('4. Cable Crunch') === -1, true);
+
+      // TD6: Added-weight validation (0..200kg, 0.25 step) & overflow display scaling
+      check('TD6: Accepts 0 kg', validateAddedWeight('0').ok && validateAddedWeight('0').value === 0, true);
+      check('TD6: Accepts 20.25 kg', validateAddedWeight('20.25').ok && validateAddedWeight('20.25').value === 20.25, true);
+      check('TD6: Accepts 200 kg', validateAddedWeight('200').ok && validateAddedWeight('200').value === 200, true);
+      check('TD6: Rejects > 200 kg (23422.5)', validateAddedWeight('23422.5').ok, false);
+      check('TD6: Rejects negative (-2.5)', validateAddedWeight('-2.5').ok, false);
+      check('TD6: Rejects non-0.25 step (12.1)', validateAddedWeight('12.1').ok, false);
+      check('TD6: Rejects non-numeric text', validateAddedWeight('abc').ok, false);
+      const td6LongHtml = buildPrescriptionCards('skill_a', {
+        profile: {},
+        exercises: { pullups: { currentWeight: 23422.5 }, dips: { currentWeight: 30 } }
+      }, false);
+      check('TD6: Long legacy value uses compact class on Today card', td6LongHtml.indexOf('presc-weight compact') !== -1 && td6LongHtml.indexOf('23422.5') !== -1, true);
+
       console.log(`ODIN TESTS COMPLETE: ${passed}/${total} passed`);
     })();
 
@@ -6193,15 +6486,22 @@
       document.getElementById('mhb-cancel')?.addEventListener('click', () => {
         hideModal('modal-hb-weight-prompt');
       });
+      document.getElementById('mhb-input')?.addEventListener('input', () => {
+        const errEl = document.getElementById('mhb-error');
+        if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+      });
       document.getElementById('mhb-confirm')?.addEventListener('click', () => {
         const inp = document.getElementById('mhb-input');
-        const val = parseWeight(inp?.value);
-        if (inp?.value.trim() === '' || isNaN(val) || val < 0) {
+        const errEl = document.getElementById('mhb-error');
+        const res = validateAddedWeight(inp?.value);
+        if (!res.ok) {
+          if (errEl) { errEl.textContent = res.error; errEl.style.display = 'block'; }
           inp?.focus();
           return;
         }
+        if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
         const d = loadData();
-        d.profile.hbPullupWeight = roundTo125(val);
+        d.profile.hbPullupWeight = res.value;
         saveData(d);
         hideModal('modal-hb-weight-prompt');
         _startSessionDirect('hypertrophy_b', pendingHbUnscheduled);
